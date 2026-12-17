@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security Alert</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      background-color: #050505;
+      color: #00ff41;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: background 1.2s ease;
+    }
+
+    body.festive {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1b4332, #081c15);
+      color: #fff;
+    }
+
+    /* Realistic Hacking Terminal */
+    #terminal {
+      width: 92%;
+      max-width: 540px;
+      background: #0c0c0c;
+      border: 1px solid #ff2a2a;
+      box-shadow: 0 0 30px rgba(255, 42, 42, 0.3);
+      border-radius: 6px;
+      padding: 20px;
+    }
+    .alert-header {
+      color: #ff2a2a;
+      font-weight: bold;
+      font-size: 0.95rem;
+      border-bottom: 1px solid #331111;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.4; } }
+    #logs {
+      font-size: 0.82rem;
+      line-height: 1.65;
+      min-height: 195px;
+      color: #00ff41;
+      word-break: break-word;
+    }
+    .warn { color: #ffaa00; }
+    .err { color: #ff3b3b; }
+    .dim { color: #888; }
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      margin-top: 14px;
+    }
+    .bar-fill {
+      width: 0%;
+      height: 100%;
+      background: #ff2a2a;
+      transition: width 0.35s linear;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: #777;
+      margin-top: 8px;
+    }
+
+    /* Reveal Card */
+    #reveal {
+      display: none;
+      width: 90%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      z-index: 2;
+      animation: popIn 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .badge {
+      display: inline-block;
+      background: #d4af37;
+      color: #081c15;
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 1px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 14px;
+      color: #ffe066;
+    }
+    p {
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: #f1f5f9;
+      margin-bottom: 12px;
+    }
+    .signature {
+      margin-top: 18px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      font-style: italic;
+    }
+
+    /* Snow */
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: #fff;
+      user-select: none;
+      pointer-events: none;
+      animation: fall linear infinite;
+      z-index: 1;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pure Hacking Scare Phase -->
+  <div id="terminal">
+    <div class="alert-header">[!] UNAUTHORIZED REMOTE ACCESS DETECTED</div>
+    <div id="logs"></div>
+    <div class="bar-bg"><div class="bar-fill" id="bar"></div></div>
+    <div class="meta">
+      <span id="statusText">ESTABLISHING TUNNEL...</span>
+      <span id="pctText">0%</span>
+    </div>
+  </div>
+
+  <!-- Spiritual Christmas Reveal -->
+  <div id="reveal">
+    <div class="badge">✓ SCAN DONE</div>
+    <h1 id="wishTitle">Happy Christmas!</h1>
+    <p>
+      Relax! Nothing was taken or downloaded. And honestly, <strong>no matter what you searched or what you did</strong>, Jesus still loves you — that is why He was born for us.
+    </p>
+    <p>
+      May you celebrate the real Christmas of <strong>Jesus being born in your heart</strong> every day. ❤️
+    </p>
+    <div class="signature" id="fromLine">— Sent with love & prayers</div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get("to") || "Target";
+    const from = params.get("from") || "";
+
+    document.getElementById("wishTitle").innerText = `Happy Christmas, ${name}!`;
+    if (from) {
+      document.getElementById("fromLine").innerText = `— With love, ${from}`;
+    }
+
+    const steps = [
+      { text: `$ ssh -p 443 root@device-${name.toLowerCase().replace(/\s+/g, '')}`, cls: "dim", pct: 12, status: "HANDSHAKE OK" },
+      { text: `[OK] Firewall bypassed (TLS 1.3 tunnel open)`, cls: "", pct: 26, status: "DUMPING CACHE..." },
+      { text: `[EXTRACT] Reading /Chrome/UserData/Default/History...`, cls: "warn", pct: 44, status: "READING SQLITE..." },
+      { text: `[EXTRACT] Pulling incognito DNS & search queries (184 rows)...`, cls: "warn", pct: 65, status: "PACKAGING .TAR.GZ" },
+      { text: `[ALERT] Compressing gallery_cache & chat_backups (42.8 MB)...`, cls: "err", pct: 84, status: "UPLOADING..." },
+      { text: `[TX] Sending archive to remote host 185.220.101.4...`, cls: "err", pct: 100, status: "TRANSFER COMPLETE" }
+    ];
+
+    const logsEl = document.getElementById("logs");
+    const barEl = document.getElementById("bar");
+    const pctEl = document.getElementById("pctText");
+    const statusEl = document.getElementById("statusText");
+    let i = 0;
+
+    function runScan() {
+      if (i < steps.length) {
+        const line = document.createElement("div");
+        line.className = steps[i].cls;
+        line.textContent = steps[i].text;
+        logsEl.appendChild(line);
+        barEl.style.width = steps[i].pct + "%";
+        pctEl.textContent = steps[i].pct + "%";
+        statusEl.textContent = steps[i].status;
+        i++;
+        setTimeout(runScan, 950);
+      } else {
+        setTimeout(showReveal, 800);
+      }
+    }
+
+    function showReveal() {
+      document.getElementById("terminal").style.display = "none";
+      document.body.classList.add("festive");
+      document.getElementById("reveal").style.display = "block";
+      document.title = `Happy Christmas, ${name}!`;
+      startSnow();
+    }
+
+    function startSnow() {
+      for (let s = 0; s < 35; s++) {
+        const flake = document.createElement("div");
+        flake.className = "snowflake";
+        flake.innerText = "❄";
+        flake.style.left = Math.random() * 100 + "vw";
+        flake.style.opacity = Math.random() * 0.7 + 0.3;
+        flake.style.fontSize = Math.random() * 12 + 10 + "px";
+        flake.style.animationDuration = Math.random() * 4 + 4 + "s";
+        flake.style.animationDelay = Math.random() * 3 + "s";
+        document.body.appendChild(flake);
+      }
+    }
+
+    runScan();
+  </script>
+</body>
+</html>
