@@ -2,38 +2,63 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>System Security Audit</title>
 
   <!-- Google Fonts: JetBrains Mono (Phase 1), Playfair Display & Inter (Phase 2) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
 
   <style>
     /* ==========================================================================
-       CSS VARIABLES & BASE RESET
+       1. CSS VARIABLES, RESET & BASE LAYOUT
        ========================================================================== */
     :root {
       --bg-black: #050505;
-      --bg-panel: #0a0f0c;
-      --bg-panel-red: #120608;
       --term-green: #00ff66;
-      --term-green-dim: #00aa44;
-      --term-green-glow: rgba(0, 255, 102, 0.35);
-      --term-muted: #5a6b60;
+      --term-green-dim: rgba(0, 255, 102, 0.28);
+      --term-grey: #6e8076;
       --alert-red: #ff2a3c;
-      --alert-red-glow: rgba(255, 42, 60, 0.45);
-      --gold: #f5d076;
-      --gold-deep: #d4a038;
-      --ivory: #fdfbf7;
+      --alert-red-bg: #070203;
 
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      /* Phase 2: Midnight Blue Theme (Default) */
+      --p2-bg: linear-gradient(180deg, #071226 0%, #0d2042 52%, #1a2b4c 100%);
+      --p2-heading: #f5d076;
+      --p2-text: #fffdf7;
+      --p2-muted: #d7ccb8;
+      --p2-accent: #f5d076;
+      --p2-card-bg: rgba(9, 18, 38, 0.76);
+      --p2-card-border: rgba(245, 208, 118, 0.34);
+      --p2-card-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+      --p2-btn-bg: rgba(255, 255, 255, 0.08);
+      --p2-btn-border: rgba(245, 208, 118, 0.36);
+      --p2-btn-text: #fffdf7;
+      --p2-modal-bg: #0c172e;
+      --p2-input-bg: rgba(4, 10, 22, 0.85);
+      --p2-nativity-opacity: 0.92;
+
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Phase 2: Warm Cream & Champagne Gold Theme (?bg=warm) */
+    body.theme-warm {
+      --p2-bg: linear-gradient(180deg, #fbf6ec 0%, #f3e7ce 54%, #e8d4ae 100%);
+      --p2-heading: #1f2437;
+      --p2-text: #2d3142;
+      --p2-muted: #5a5243;
+      --p2-accent: #9a6f1d;
+      --p2-card-bg: rgba(255, 252, 245, 0.84);
+      --p2-card-border: rgba(154, 111, 29, 0.32);
+      --p2-card-shadow: 0 20px 56px rgba(68, 48, 18, 0.16);
+      --p2-btn-bg: rgba(154, 111, 29, 0.08);
+      --p2-btn-border: rgba(154, 111, 29, 0.38);
+      --p2-btn-text: #1f2437;
+      --p2-modal-bg: #fdf9f0;
+      --p2-input-bg: rgba(255, 255, 255, 0.92);
+      --p2-nativity-opacity: 0.42;
     }
 
     *, *::before, *::after {
@@ -44,89 +69,94 @@
 
     html, body {
       width: 100%;
-      height: 100%;
+      height: 100vh;
       height: 100dvh;
-      margin: 0;
-      padding: 0;
       overflow: hidden;
       background-color: var(--bg-black);
       color: var(--term-green);
       font-family: var(--font-mono);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      touch-action: manipulation;
     }
 
-    html:fullscreen, body:fullscreen,
-    html:-webkit-full-screen, body:-webkit-full-screen {
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      background-color: var(--bg-black);
-    }
-
-    /* Tabular numbers to prevent layout jitter */
     .tabular {
       font-variant-numeric: tabular-nums;
     }
 
+    /* Freeze state: halts every CSS animation & transition immediately */
+    body.frozen *, body.frozen *::before, body.frozen *::after {
+      animation-play-state: paused !important;
+      transition: none !important;
+    }
+
     /* ==========================================================================
-       GLOBAL OVERLAYS (CRT SCANLINES, RED FLASH, GOLDEN BLOOM, STARDUST)
+       2. GLOBAL OVERLAYS (CRT, RED PULSE, GOLDEN BLOOM, PHASE 2 BACKDROP)
        ========================================================================== */
-    #crt-overlay {
+    .crt-overlay {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 40;
-      background: linear-gradient(
-        rgba(18, 16, 16, 0) 50%,
-        rgba(0, 0, 0, 0.28) 50%
-      );
-      background-size: 100% 4px;
-      opacity: 0.45;
-      transition: opacity 1.2s ease;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%),
+        radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.68) 100%);
+      background-size: 100% 4px, 100% 100%;
+      opacity: 0.75;
+      transition: opacity 1.4s ease;
     }
-
-    #crt-overlay.hidden-crt {
+    body.phase-2 .crt-overlay {
       opacity: 0;
     }
 
-    #red-flash-overlay {
+    .red-border-pulse {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 42;
+      box-shadow: inset 0 0 85px rgba(255, 42, 60, 0.72);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .red-border-pulse.active {
+      opacity: 1;
+    }
+
+    .golden-bloom {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 45;
-      background: radial-gradient(circle, rgba(255, 42, 60, 0.22) 0%, rgba(255, 42, 60, 0.55) 100%);
+      background: radial-gradient(
+        circle at center,
+        rgba(255, 236, 179, 0.96) 0%,
+        rgba(245, 208, 118, 0.55) 26%,
+        rgba(245, 208, 118, 0.14) 55%,
+        rgba(7, 18, 38, 0) 75%
+      );
       opacity: 0;
-      transition: opacity 0.15s ease;
+      transform: scale(0.12);
+      transition: opacity 2s ease, transform 2.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
-
-    #red-flash-overlay.flash {
+    .golden-bloom.expand {
       opacity: 1;
+      transform: scale(1.85);
+    }
+    .golden-bloom.fadeout {
+      opacity: 0;
+      transition: opacity 1.8s ease;
     }
 
-    #golden-bloom-overlay {
+    .phase2-bg {
       position: fixed;
       inset: 0;
+      background: var(--p2-bg);
+      opacity: 0;
       pointer-events: none;
-      z-index: 50;
-      background: radial-gradient(circle at 50% 50%, rgba(255, 240, 195, 0.95) 0%, rgba(245, 208, 118, 0.65) 35%, rgba(11, 21, 40, 0) 75%);
-      opacity: 0;
-      transform: scale(0.15);
-      transition: opacity 2.2s ease, transform 2.6s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+      transition: opacity 2s ease;
     }
-
-    #golden-bloom-overlay.bloom-in {
+    body.phase-2 .phase2-bg {
       opacity: 1;
-      transform: scale(2.2);
-    }
-
-    #golden-bloom-overlay.bloom-out {
-      opacity: 0;
-      transform: scale(2.5);
     }
 
     #stardust-canvas {
@@ -135,52 +165,54 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 5;
+      z-index: 3;
       opacity: 0;
       transition: opacity 2s ease;
     }
-
-    #stardust-canvas.visible {
+    body.phase-2 #stardust-canvas {
       opacity: 1;
     }
 
-    /* ==========================================================================
-       PHASE 2 BACKGROUND THEMES
-       ========================================================================== */
-    body.phase-2-midnight {
-      background: radial-gradient(ellipse at 50% 18%, #182b4d 0%, #0b1426 55%, #050914 100%);
-      color: var(--ivory);
-      font-family: var(--font-sans);
-      transition: background 1.8s ease;
+    .nativity-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 1.8s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .nativity-backdrop.visible {
+      opacity: var(--p2-nativity-opacity);
+    }
+    .nativity-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
-    body.phase-2-warm {
-      background: radial-gradient(ellipse at 50% 15%, #fffdf8 0%, #f8efdf 58%, #ebd9bc 100%);
-      color: #2b2118;
-      font-family: var(--font-sans);
-      transition: background 1.8s ease;
-    }
-
     /* ==========================================================================
-       STRICT SCREEN STATE MACHINE
+       3. STRICT SCREEN STATE MACHINE (ZERO OVERLAP, MOBILE-SAFE SCROLLING)
        ========================================================================== */
     .screen {
       position: fixed;
       inset: 0;
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
       z-index: 1;
-      transition: opacity 0.6s ease, visibility 0.6s ease;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-
     .screen.active {
       opacity: 1;
       visibility: visible;
@@ -188,1106 +220,1236 @@
       z-index: 10;
     }
 
+    /* Inner wrapper with margin:auto safely centers without clipping top on small screens */
     .screen-inner {
       width: 100%;
-      max-width: 820px;
       margin: auto;
+      padding: 20px 16px;
       display: flex;
       flex-direction: column;
+      align-items: center;
     }
 
     /* ==========================================================================
-       SCREEN 1: INITIALIZATION TERMINAL
+       4. PHASE 1 — SCREEN 1: INITIALIZATION TERMINAL
        ========================================================================== */
     #screen-1 {
-      background-color: var(--bg-black);
+      background: var(--bg-black);
     }
-
-    #screen-1 .screen-inner {
-      max-width: 780px;
-      min-height: 100%;
+    .terminal-shell {
+      width: 100%;
+      max-width: 820px;
+      min-height: calc(100dvh - 40px);
+      display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      padding: 12px 4px;
+      align-items: flex-start;
+      margin: 0 auto;
+      padding: 24px 20px;
     }
-
     .terminal-output {
-      font-size: clamp(0.85rem, 2.6vw, 1.05rem);
-      line-height: 1.75;
-      color: var(--term-green);
-      text-shadow: 0 0 8px var(--term-green-glow);
+      width: 100%;
+      font-size: clamp(13px, 2.5vw, 15.5px);
+      line-height: 1.8;
+      text-align: left;
       white-space: pre-wrap;
       word-break: break-word;
     }
-
-    .terminal-line {
-      margin-bottom: 6px;
+    .term-line {
+      min-height: 1.2em;
     }
-
-    .terminal-line.ok-line {
-      color: #6effa8;
-      font-weight: 700;
-      margin-top: 10px;
-      margin-bottom: 10px;
-    }
-
-    .terminal-cursor {
+    .term-muted { color: var(--term-grey); }
+    .term-ok { color: var(--term-green); font-weight: 700; }
+    .term-cursor {
       display: inline-block;
       width: 9px;
       height: 1.1em;
-      background-color: var(--term-green);
+      background: var(--term-green);
       vertical-align: text-bottom;
       margin-left: 3px;
-      animation: blinkCursor 0.75s step-end infinite;
+      animation: blinkCursor 0.8s steps(2, start) infinite;
     }
-
     @keyframes blinkCursor {
       0%, 100% { opacity: 1; }
       50% { opacity: 0; }
     }
-
-    .terminal-footer {
+    .term-footer {
       margin-top: 24px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(0, 255, 102, 0.16);
-      font-size: 0.8rem;
-      letter-spacing: 0.14em;
-      color: var(--term-muted);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: var(--term-grey);
+      animation: softPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
     }
 
     /* ==========================================================================
-       SCREEN 2: SECURE CONNECTION MONITOR
+       5. PHASE 1 — SCREEN 2: SYSTEM MONITOR DASHBOARD
        ========================================================================== */
     #screen-2 {
-      background-color: var(--bg-black);
+      background: var(--bg-black);
     }
-
-    .cyber-panel {
-      background: var(--bg-panel);
+    .cyber-frame {
+      width: 100%;
+      max-width: 840px;
+      background: rgba(8, 12, 10, 0.94);
       border: 1px solid rgba(0, 255, 102, 0.32);
-      border-radius: 6px;
-      box-shadow: 0 0 28px rgba(0, 255, 102, 0.08);
+      border-radius: 10px;
+      box-shadow: 0 0 42px rgba(0, 255, 102, 0.06);
       overflow: hidden;
     }
-
     .cyber-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding: 12px 16px;
-      background: rgba(0, 255, 102, 0.07);
-      border-bottom: 1px solid rgba(0, 255, 102, 0.25);
-      font-size: clamp(0.75rem, 2.3vw, 0.9rem);
-      font-weight: 700;
-      letter-spacing: 0.08em;
+      background: rgba(0, 255, 102, 0.06);
+      border-bottom: 1px solid rgba(0, 255, 102, 0.22);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      flex-wrap: wrap;
     }
-
     .status-dot {
       display: inline-block;
       width: 9px;
       height: 9px;
       border-radius: 50%;
       background: var(--term-green);
-      box-shadow: 0 0 8px var(--term-green);
+      box-shadow: 0 0 10px var(--term-green);
       margin-right: 8px;
-      animation: pulseDot 1.2s ease-in-out infinite;
+      animation: pulseDot 1.1s ease-in-out infinite;
     }
-
     @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
     }
-
+    .online-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+    .online-flicker {
+      animation: flickerText 2.2s steps(3, end) infinite;
+    }
+    @keyframes flickerText {
+      0%, 92%, 100% { opacity: 1; }
+      95% { opacity: 0.35; }
+      98% { opacity: 0.85; }
+    }
+    .utc-clock {
+      color: var(--term-grey);
+      font-weight: 400;
+      font-size: 11px;
+    }
     .cyber-body {
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-
-    .conn-title {
-      font-size: clamp(0.85rem, 2.5vw, 1rem);
-      font-weight: 700;
-      color: #80ffb3;
-      letter-spacing: 0.06em;
+    .conn-banner {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: #c8ffde;
     }
-
-    .meta-grid {
+    .telemetry-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      font-size: 0.78rem;
     }
-
-    .meta-item {
-      background: rgba(0, 0, 0, 0.55);
+    @media (min-width: 640px) {
+      .telemetry-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .tele-card {
+      background: rgba(0, 255, 102, 0.03);
       border: 1px solid rgba(0, 255, 102, 0.18);
-      border-radius: 4px;
-      padding: 8px 10px;
+      border-radius: 6px;
+      padding: 10px 12px;
     }
-
-    .meta-label {
-      color: var(--term-muted);
-      font-size: 0.68rem;
-      display: block;
-      margin-bottom: 3px;
+    .tele-label {
+      font-size: 10px;
+      color: var(--term-grey);
+      letter-spacing: 0.1em;
+      margin-bottom: 4px;
     }
-
-    .meta-val {
+    .tele-val {
+      font-size: 11.5px;
       color: var(--term-green);
       font-weight: 600;
+      word-break: break-word;
     }
-
-    .network-box {
+    .network-panel {
       position: relative;
-      border: 1px solid rgba(0, 255, 102, 0.28);
-      border-radius: 4px;
-      background: #040806;
-      height: 175px;
       width: 100%;
+      height: 210px;
+      background: #030604;
+      border: 1px solid rgba(0, 255, 102, 0.24);
+      border-radius: 8px;
       overflow: hidden;
     }
-
-    .network-label {
-      position: absolute;
-      top: 8px;
-      left: 10px;
-      z-index: 2;
-      font-size: 0.7rem;
-      letter-spacing: 0.1em;
-      color: rgba(0, 255, 102, 0.75);
-      background: rgba(4, 8, 6, 0.75);
-      padding: 2px 6px;
-      border-radius: 3px;
+    @media (min-width: 640px) {
+      .network-panel { height: 245px; }
     }
-
     #network-canvas {
-      display: block;
       width: 100%;
       height: 100%;
+      display: block;
     }
-
-    .hex-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.72rem;
-      color: var(--term-muted);
-      background: rgba(0, 0, 0, 0.5);
-      padding: 8px 10px;
+    .net-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      color: rgba(0, 255, 102, 0.85);
+      background: rgba(3, 6, 4, 0.78);
+      padding: 4px 8px;
       border-radius: 4px;
-      border: 1px solid rgba(0, 255, 102, 0.14);
+      border: 1px solid rgba(0, 255, 102, 0.22);
     }
-
-    .brief-red-toast {
-      background: rgba(255, 42, 60, 0.14);
-      border: 1px solid var(--alert-red);
-      color: #ff6b78;
-      font-size: 0.76rem;
+    .packet-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 9px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 8px 12px;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: rgba(255, 42, 60, 0.9);
+      border: 1px solid #ff6b78;
       border-radius: 4px;
-      letter-spacing: 0.05em;
       opacity: 0;
       transform: translateY(-4px);
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
-
-    .brief-red-toast.show {
+    .packet-badge.show {
       opacity: 1;
       transform: translateY(0);
     }
-
-    .scan-status-line {
-      font-size: 0.82rem;
-      color: var(--term-green);
-      letter-spacing: 0.08em;
+    .hex-stream {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 10px;
+      line-height: 1.4;
+      color: rgba(0, 255, 102, 0.62);
+      text-align: right;
+      pointer-events: none;
+    }
+    .cyber-footer {
+      padding: 10px 16px;
+      border-top: 1px solid rgba(0, 255, 102, 0.18);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* ==========================================================================
-       SCREEN 3: DEEP INVESTIGATION DASHBOARD
+       6. PHASE 1 — SCREEN 3: DEEP INVESTIGATION
        ========================================================================== */
     #screen-3 {
-      background-color: var(--bg-black);
+      background: var(--bg-black);
     }
-
-    .analysis-layout {
+    .analysis-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 14px;
+      padding: 16px;
     }
-
-    @media (min-width: 720px) {
-      .analysis-layout {
-        grid-template-columns: 1.25fr 1fr;
+    @media (min-width: 768px) {
+      .analysis-grid {
+        grid-template-columns: 1.25fr 0.95fr;
       }
     }
-
-    .module-list {
+    .modules-col {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
-
     .module-card {
-      background: rgba(0, 0, 0, 0.6);
-      border: 1px solid rgba(0, 255, 102, 0.22);
-      border-radius: 4px;
+      background: rgba(0, 255, 102, 0.03);
+      border: 1px solid rgba(0, 255, 102, 0.18);
+      border-radius: 6px;
       padding: 10px 12px;
     }
-
-    .module-card.alert-state {
-      border-color: rgba(255, 42, 60, 0.65);
-      background: rgba(255, 42, 60, 0.06);
-    }
-
     .module-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.76rem;
-      font-weight: 700;
-      margin-bottom: 4px;
       gap: 8px;
-    }
-
-    .module-status {
-      font-size: 0.7rem;
-      color: var(--term-muted);
+      font-size: 11px;
       margin-bottom: 7px;
     }
-
+    .module-title {
+      font-weight: 600;
+      color: #d8ffe7;
+    }
+    .module-status {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--term-green);
+      white-space: nowrap;
+    }
+    .module-status.done {
+      color: #8affba;
+      font-weight: 700;
+    }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
     .progress-track {
-      width: 100%;
-      height: 8px;
-      background: rgba(0, 255, 102, 0.12);
-      border-radius: 2px;
+      flex: 1;
+      height: 11px;
+      background: rgba(0, 255, 102, 0.09);
+      border-radius: 3px;
       overflow: hidden;
     }
-
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #00aa44, #00ff66);
-      box-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
-      transition: width 0.12s linear;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--term-green) 0px,
+        var(--term-green) 7px,
+        transparent 7px,
+        transparent 10px
+      );
+      box-shadow: 0 0 12px rgba(0, 255, 102, 0.45);
+    }
+    .bar-pct {
+      width: 38px;
+      text-align: right;
+      font-size: 11px;
+      color: var(--term-green);
     }
 
-    .module-card.alert-state .progress-fill {
-      background: linear-gradient(90deg, #b81d2c, #ff2a3c);
-      box-shadow: 0 0 10px rgba(255, 42, 60, 0.5);
-    }
-
-    .log-terminal {
+    /* Fixed-height live log window so streaming lines never push layout */
+    .live-log-box {
+      display: flex;
+      flex-direction: column;
+      height: 196px;
       background: #030604;
-      border: 1px solid rgba(0, 255, 102, 0.25);
-      border-radius: 4px;
-      padding: 10px;
-      height: 220px;
+      border: 1px solid rgba(0, 255, 102, 0.22);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    @media (min-width: 768px) {
+      .live-log-box { height: 264px; }
+    }
+    .live-log-head {
+      padding: 6px 10px;
+      font-size: 10px;
+      color: var(--term-grey);
+      background: rgba(0, 255, 102, 0.05);
+      border-bottom: 1px solid rgba(0, 255, 102, 0.16);
+      display: flex;
+      justify-content: space-between;
+    }
+    .live-log-body {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: rgba(0, 255, 102, 0.8);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      font-size: 0.72rem;
-      line-height: 1.55;
-      color: #66d994;
     }
-
-    .log-entry {
+    .log-line {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .log-warn { color: #ffbe3b; font-weight: 600; }
 
-    .log-entry.warn {
-      color: #ff5c6c;
-      font-weight: 700;
-    }
-
-    .alert-banner {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 4px;
-      border: 1px solid var(--alert-red);
-      background: rgba(255, 42, 60, 0.14);
-      color: #ff6b78;
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-align: center;
-      min-height: 40px;
+    /* Fixed-height alert slot to prevent any vertical layout shift */
+    .alert-slot {
+      margin: 0 16px 14px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
-      opacity: 0;
-      transition: opacity 0.2s ease;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-align: center;
+      background: rgba(255, 190, 59, 0.09);
+      border: 1px solid rgba(255, 190, 59, 0.36);
+      color: #ffbe3b;
+      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
     }
-
-    .alert-banner.visible {
-      opacity: 1;
+    .alert-slot.critical {
+      background: rgba(255, 42, 60, 0.14);
+      border-color: rgba(255, 42, 60, 0.62);
+      color: var(--alert-red);
     }
 
     /* ==========================================================================
-       SCREEN 4: CONFIDENTIAL REPORT & COUNTDOWN
+       7. PHASE 1 — SCREEN 4: CONFIDENTIAL REPORT & COUNTDOWN
        ========================================================================== */
     #screen-4 {
-      background: radial-gradient(circle at 50% 35%, #1c0508 0%, #070203 70%, #030101 100%);
-      color: #ff4d5e;
+      background: var(--alert-red-bg);
+      color: var(--alert-red);
     }
-
-    .critical-box {
-      border: 1px solid rgba(255, 42, 60, 0.65);
-      background: rgba(18, 4, 6, 0.9);
-      border-radius: 6px;
+    .verdict-card {
+      width: 100%;
+      max-width: 540px;
+      background: rgba(18, 4, 6, 0.94);
+      border: 1px solid rgba(255, 42, 60, 0.58);
+      border-radius: 10px;
       padding: 24px 20px;
       text-align: center;
-      box-shadow: 0 0 40px rgba(255, 42, 60, 0.18);
-      max-width: 580px;
-      width: 100%;
-      margin: auto;
+      box-shadow: 0 0 54px rgba(255, 42, 60, 0.18);
     }
-
-    .warning-icon {
-      font-size: clamp(2.2rem, 7vw, 3.2rem);
+    .warn-icon {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 10px;
       color: var(--alert-red);
-      text-shadow: 0 0 18px var(--alert-red-glow);
-      animation: pulseWarn 0.9s ease-in-out infinite;
-      margin-bottom: 8px;
+      animation: pulseAlert 1s ease-in-out infinite;
     }
-
-    @keyframes pulseWarn {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.08); opacity: 0.72; }
+    @keyframes pulseAlert {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.95); }
     }
-
-    .critical-title {
-      font-size: clamp(1.05rem, 3.8vw, 1.45rem);
+    .verdict-title {
+      font-size: clamp(16px, 4.2vw, 22px);
       font-weight: 700;
       letter-spacing: 0.1em;
-      color: #ff2a3c;
       margin-bottom: 6px;
     }
-
-    .critical-sub {
-      font-size: 0.82rem;
-      color: #ff99a2;
-      letter-spacing: 0.08em;
-      margin-bottom: 18px;
+    .verdict-sub {
+      font-size: 12px;
+      color: rgba(255, 175, 182, 0.88);
+      letter-spacing: 0.12em;
+      line-height: 1.6;
     }
-
     .report-divider {
-      border: none;
-      border-top: 1px dashed rgba(255, 42, 60, 0.45);
-      margin: 14px 0;
+      height: 1px;
+      background: rgba(255, 42, 60, 0.32);
+      margin: 15px 0;
     }
-
     .report-rows {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: #ffd1d6;
-      text-align: left;
-      max-width: 380px;
+      gap: 9px;
+      max-width: 360px;
       margin: 0 auto;
+      font-size: 12px;
+      letter-spacing: 0.05em;
     }
-
     .report-row {
       display: flex;
       justify-content: space-between;
       gap: 10px;
+      color: #ffd7db;
     }
-
     .report-row span:last-child {
-      color: #ff4d5e;
+      color: var(--alert-red);
       font-weight: 700;
     }
-
     .do-not-close {
-      margin-top: 18px;
+      margin-top: 15px;
       padding: 10px 14px;
-      background: rgba(255, 42, 60, 0.18);
-      border: 1px solid #ff2a3c;
-      border-radius: 4px;
+      background: rgba(255, 42, 60, 0.2);
+      border: 1px solid var(--alert-red);
+      border-radius: 6px;
       color: #ffffff;
+      font-size: 12.5px;
       font-weight: 700;
-      font-size: clamp(0.85rem, 3vw, 1rem);
-      letter-spacing: 0.1em;
+      letter-spacing: 0.14em;
+      animation: pulseAlert 0.9s ease-in-out infinite;
     }
-
     .countdown-wrap {
-      margin-top: 18px;
+      margin-top: 16px;
     }
-
     .countdown-label {
-      font-size: 0.75rem;
-      letter-spacing: 0.16em;
-      color: #ff99a2;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: rgba(255, 185, 192, 0.84);
       margin-bottom: 4px;
     }
-
-    .countdown-digit {
-      font-size: clamp(2.6rem, 10vw, 4rem);
+    .countdown-num {
+      font-size: clamp(46px, 12vw, 66px);
       font-weight: 700;
-      color: #ff2a3c;
-      text-shadow: 0 0 22px rgba(255, 42, 60, 0.65);
-      line-height: 1.1;
-    }
-
-    /* Freeze state at 00 */
-    #screen-4.frozen .warning-icon {
-      animation: none !important;
-      opacity: 1;
-      transform: none;
+      line-height: 1;
+      color: var(--alert-red);
+      text-shadow: 0 0 26px rgba(255, 42, 60, 0.65);
     }
 
     /* ==========================================================================
-       SCREEN OVERRIDE (THE BIG TWIST)
+       8. THE BIG TWIST — SYSTEM OVERRIDE & GLITCH
        ========================================================================== */
     #screen-override {
-      background-color: #050203;
-      color: #ff4d5e;
+      background: #020202;
+      color: #ffffff;
     }
-
-    .override-box {
-      max-width: 640px;
-      width: 100%;
-      margin: auto;
+    .override-stack {
+      max-width: 660px;
       text-align: center;
-      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 0 12px;
     }
-
     .override-line {
-      font-size: clamp(1rem, 3.8vw, 1.55rem);
-      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: clamp(17px, 4.4vw, 28px);
+      font-weight: 600;
       letter-spacing: 0.08em;
-      margin-bottom: 16px;
+      color: #f5f5f5;
       opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.55s ease, transform 0.55s ease;
+      transform: translateY(6px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
-
     .override-line.show {
       opacity: 1;
       transform: translateY(0);
     }
-
-    .override-line.accent {
-      color: #ffffff;
-      text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+    .override-line.sys-tag {
+      font-size: 13px;
+      color: var(--alert-red);
+      letter-spacing: 0.22em;
     }
-
-    .override-line.gold-text {
-      color: var(--gold);
-      text-shadow: 0 0 18px rgba(245, 208, 118, 0.55);
-      letter-spacing: 0.14em;
+    .override-stack.glitching {
+      animation: glitchShake 0.12s steps(2, end) infinite;
+      text-shadow: -3px 0 #ff2a3c, 3px 0 #00f0ff;
     }
-
-    /* Glitch / Screen Break Animation */
-    #screen-override.glitching {
-      animation: glitchShake 0.14s steps(2) infinite;
-      filter: contrast(1.4) saturate(1.5);
-    }
-
-    #screen-override.glitching .override-box {
-      text-shadow: -3px 0 #00ff66, 3px 0 #ff2a3c;
-    }
-
     @keyframes glitchShake {
-      0% { transform: translate(0, 0) skewX(0deg); }
-      25% { transform: translate(-6px, 3px) skewX(4deg); }
-      50% { transform: translate(6px, -3px) skewX(-5deg); }
-      75% { transform: translate(-4px, -2px) skewX(2deg); }
-      100% { transform: translate(4px, 2px) skewX(-2deg); }
+      0% { transform: translate(0, 0) skewX(0deg); clip-path: inset(0 0 0 0); }
+      25% { transform: translate(-6px, 2px) skewX(-6deg); clip-path: inset(10% 0 38% 0); }
+      50% { transform: translate(6px, -2px) skewX(5deg); clip-path: inset(42% 0 8% 0); }
+      75% { transform: translate(-4px, 1px) skewX(-3deg); clip-path: inset(18% 0 24% 0); }
+      100% { transform: translate(4px, -1px) skewX(2deg); clip-path: inset(0 0 0 0); }
+    }
+    .override-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 44;
+      background: #000000;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: clamp(18px, 4.8vw, 30px);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .override-flash.show {
+      opacity: 1;
+      text-shadow: -2px 0 #ff2a3c, 2px 0 #00f0ff;
     }
 
     /* ==========================================================================
-       PHASE 2: SCREEN 5 (THE MESSAGE) & SCREEN 6 (THE REVELATION)
+       9. PHASE 2 — SCREEN 5: SEQUENTIAL MESSAGES
        ========================================================================== */
-    .phase2-text-wrap {
-      max-width: 680px;
-      width: 100%;
-      margin: auto;
-      text-align: center;
-      padding: 24px 12px;
-      position: relative;
-      z-index: 12;
-    }
-
-    .reveal-line {
+    #screen-5 {
+      background: transparent;
       font-family: var(--font-serif);
-      font-size: clamp(1.2rem, 4.4vw, 1.85rem);
+      color: var(--p2-text);
+    }
+    .msg-stage {
+      position: relative;
+      width: 100%;
+      max-width: 700px;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .msg-line {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      font-size: clamp(22px, 5.2vw, 36px);
       font-weight: 500;
-      line-height: 1.55;
-      margin-bottom: 20px;
+      font-style: italic;
+      line-height: 1.45;
+      color: var(--p2-text);
+      text-shadow: 0 2px 24px rgba(245, 208, 118, 0.22);
       opacity: 0;
       transform: translateY(14px);
-      transition: opacity 1.1s ease, transform 1.1s ease;
+      transition: opacity 0.85s ease, transform 0.85s ease;
     }
-
-    .reveal-line.show {
+    .msg-line.visible {
       opacity: 1;
       transform: translateY(0);
     }
-
-    body.phase-2-midnight .reveal-line {
-      color: #f6eedc;
-      text-shadow: 0 2px 18px rgba(245, 208, 118, 0.2);
-    }
-
-    body.phase-2-warm .reveal-line {
-      color: #3a2a1d;
-    }
-
-    .loved-headline {
-      font-family: var(--font-serif);
-      font-size: clamp(2rem, 7vw, 3.4rem);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      margin-bottom: 24px;
+    .msg-line.exit {
       opacity: 0;
-      transform: scale(0.94);
-      transition: opacity 1.2s ease, transform 1.2s ease;
-    }
-
-    .loved-headline.show {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    body.phase-2-midnight .loved-headline {
-      color: var(--gold);
-      text-shadow: 0 0 32px rgba(245, 208, 118, 0.55);
-    }
-
-    body.phase-2-warm .loved-headline {
-      color: #9e6b18;
-      text-shadow: 0 2px 18px rgba(212, 160, 56, 0.28);
-    }
-
-    .loved-body {
-      font-family: var(--font-sans);
-      font-size: clamp(0.98rem, 3.2vw, 1.18rem);
-      line-height: 1.85;
-      opacity: 0;
-      transform: translateY(12px);
-      transition: opacity 1.2s ease, transform 1.2s ease;
-    }
-
-    .loved-body.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .loved-body p {
-      margin-bottom: 14px;
-    }
-
-    .loved-body strong {
-      font-weight: 600;
-    }
-
-    body.phase-2-midnight .loved-body {
-      color: rgba(253, 251, 247, 0.92);
-    }
-
-    body.phase-2-midnight .loved-body strong {
-      color: var(--gold);
-    }
-
-    body.phase-2-warm .loved-body {
-      color: #3d2e20;
-    }
-
-    body.phase-2-warm .loved-body strong {
-      color: #8f5e10;
+      transform: translateY(-10px);
     }
 
     /* ==========================================================================
-       SCREEN 7: FINAL CHRISTMAS GREETING & NATIVITY SCENE
+       10. PHASE 2 — SCREEN 6: THE MAIN REVELATION
        ========================================================================== */
-    #screen-7 .screen-inner {
-      max-width: 720px;
-      position: relative;
-      z-index: 12;
-      padding-top: 8px;
-      padding-bottom: 16px;
-    }
-
-    .nativity-banner {
-      width: 100%;
-      border-radius: 16px 16px 0 0;
-      overflow: hidden;
-      position: relative;
-      border: 1px solid rgba(245, 208, 118, 0.28);
-      border-bottom: none;
-      background: linear-gradient(180deg, #0d1d3a 0%, #1a2d52 55%, #2b3556 100%);
-    }
-
-    .nativity-banner svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: 230px;
-    }
-
-    .greeting-card {
-      border-radius: 0 0 16px 16px;
-      padding: clamp(20px, 4.5vw, 34px);
+    #screen-6 {
+      background: transparent;
       text-align: center;
+    }
+    .revelation-box {
+      width: 100%;
+      max-width: 660px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+    .rev-headline {
+      font-family: var(--font-serif);
+      font-size: clamp(30px, 7.2vw, 52px);
+      font-weight: 700;
+      color: var(--p2-heading);
+      text-shadow: 0 0 30px rgba(245, 208, 118, 0.35);
+      letter-spacing: 0.03em;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    .rev-line {
+      font-family: var(--font-sans);
+      font-size: clamp(15px, 2.8vw, 19px);
+      font-weight: 300;
+      line-height: 1.65;
+      color: var(--p2-text);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .rev-line.gold-em {
+      font-family: var(--font-serif);
+      font-size: clamp(19px, 3.8vw, 26px);
+      font-weight: 700;
+      color: var(--p2-accent);
+      margin-top: 6px;
+    }
+    .rev-show {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+    }
+
+    /* ==========================================================================
+       11. PHASE 2 — SCREEN 7: FINAL CHRISTMAS GREETING
+       ========================================================================== */
+    #screen-7 {
+      background: transparent;
+    }
+    .greeting-wrap {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 0 24px;
+    }
+    .greeting-card {
+      width: 100%;
+      background: var(--p2-card-bg);
+      border: 1px solid var(--p2-card-border);
+      border-radius: 18px;
+      padding: clamp(24px, 5vw, 38px) clamp(20px, 5vw, 36px);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--p2-card-shadow);
+      text-align: center;
+      color: var(--p2-text);
     }
-
-    body.phase-2-midnight .greeting-card {
-      background: rgba(13, 24, 46, 0.84);
-      border: 1px solid rgba(245, 208, 118, 0.28);
-      border-top: none;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      color: var(--ivory);
+    .star-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      margin-bottom: 10px;
+      color: var(--p2-accent);
+      filter: drop-shadow(0 0 10px rgba(245, 208, 118, 0.55));
     }
-
-    body.phase-2-warm .greeting-card {
-      background: rgba(255, 252, 245, 0.92);
-      border: 1px solid rgba(186, 140, 56, 0.35);
-      border-top: none;
-      box-shadow: 0 18px 42px rgba(92, 65, 28, 0.14);
-      color: #2b2118;
-    }
-
-    .greeting-heading {
+    .greeting-title {
       font-family: var(--font-serif);
-      font-size: clamp(1.65rem, 5.5vw, 2.5rem);
+      font-size: clamp(26px, 6vw, 40px);
       font-weight: 700;
-      letter-spacing: 0.04em;
-      margin-bottom: 14px;
+      color: var(--p2-heading);
+      letter-spacing: 0.03em;
+      margin-bottom: 18px;
+      line-height: 1.2;
     }
-
-    body.phase-2-midnight .greeting-heading {
-      color: var(--gold);
-      text-shadow: 0 0 22px rgba(245, 208, 118, 0.35);
+    .greeting-body {
+      font-family: var(--font-sans);
+      font-size: clamp(14.5px, 2.5vw, 16px);
+      font-weight: 400;
+      line-height: 1.75;
+      color: var(--p2-text);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
     }
-
-    body.phase-2-warm .greeting-heading {
-      color: #9e6b18;
-    }
-
-    .greeting-salutation {
+    .greeting-dear {
       font-family: var(--font-serif);
-      font-size: clamp(1.1rem, 3.6vw, 1.35rem);
-      font-style: italic;
-      margin-bottom: 14px;
+      font-size: clamp(18px, 3.2vw, 21px);
+      font-weight: 600;
+      color: var(--p2-accent);
     }
-
-    .greeting-text {
-      font-size: clamp(0.92rem, 2.9vw, 1.04rem);
-      line-height: 1.78;
-      margin-bottom: 14px;
-      opacity: 0.94;
-    }
-
-    .custom-msg-box {
-      display: none;
-      margin: 16px auto;
+    .custom-note {
       padding: 12px 16px;
-      border-radius: 10px;
+      border-left: 3px solid var(--p2-accent);
+      background: rgba(245, 208, 118, 0.1);
+      border-radius: 0 8px 8px 0;
       font-style: italic;
-      font-size: 0.96rem;
-      line-height: 1.65;
+      text-align: left;
+      display: none;
     }
-
-    .custom-msg-box.has-msg {
+    .custom-note.has-msg {
       display: block;
     }
-
-    body.phase-2-midnight .custom-msg-box {
-      background: rgba(245, 208, 118, 0.1);
-      border-left: 3px solid var(--gold);
-      color: #fff4d6;
-    }
-
-    body.phase-2-warm .custom-msg-box {
-      background: rgba(212, 160, 56, 0.12);
-      border-left: 3px solid #b57d1e;
-      color: #3d2b14;
-    }
-
     .greeting-wish {
       font-weight: 600;
-      font-size: clamp(0.96rem, 3vw, 1.08rem);
-      margin: 16px 0 12px;
+      margin-top: 4px;
     }
-
-    .greeting-signoff {
+    .greeting-sign {
+      margin-top: 4px;
+      font-size: 15px;
+      color: var(--p2-muted);
+    }
+    .greeting-sign strong {
+      display: block;
+      margin-top: 2px;
       font-family: var(--font-serif);
-      font-size: 1.05rem;
-      margin-bottom: 18px;
-    }
-
-    .greeting-footer-tag {
-      font-size: 0.74rem;
-      letter-spacing: 0.18em;
+      font-size: 20px;
+      color: var(--p2-heading);
       font-weight: 600;
-      padding-top: 14px;
-      margin-bottom: 22px;
-      opacity: 0.85;
     }
-
-    body.phase-2-midnight .greeting-footer-tag {
-      border-top: 1px solid rgba(245, 208, 118, 0.22);
-      color: var(--gold);
-    }
-
-    body.phase-2-warm .greeting-footer-tag {
-      border-top: 1px solid rgba(186, 140, 56, 0.25);
-      color: #9e6b18;
+    .reason-footer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--p2-card-border);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      color: var(--p2-accent);
     }
 
     /* Action Buttons */
+    .investigator-btn {
+      width: 100%;
+      max-width: 340px;
+      padding: 13px 20px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #111827;
+      background: linear-gradient(135deg, #f8da8c 0%, #e4b554 100%);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 26px rgba(228, 181, 84, 0.36);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .investigator-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(228, 181, 84, 0.48);
+    }
     .action-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
+      width: 100%;
     }
-
-    .btn {
-      appearance: none;
-      border: none;
-      border-radius: 999px;
-      padding: 11px 18px;
+    .action-btn {
+      padding: 10px 18px;
       font-family: var(--font-sans);
-      font-size: 0.84rem;
-      font-weight: 600;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--p2-btn-text);
+      background: var(--p2-btn-bg);
+      border: 1px solid var(--p2-btn-border);
+      border-radius: 999px;
       cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 42px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.2s ease, transform 0.2s ease;
     }
-
-    .btn:active {
-      transform: scale(0.97);
+    .action-btn:hover {
+      background: rgba(245, 208, 118, 0.18);
+      transform: translateY(-1px);
     }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #f5d076 0%, #d4a038 100%);
-      color: #1c1306;
-      box-shadow: 0 4px 16px rgba(212, 160, 56, 0.35);
+    .replay-full-link {
+      background: none;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--p2-muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 6px 10px;
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
     }
-
-    .btn-primary:hover {
-      box-shadow: 0 6px 22px rgba(212, 160, 56, 0.5);
-    }
-
-    body.phase-2-midnight .btn-secondary {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--ivory);
-      border: 1px solid rgba(245, 208, 118, 0.32);
-    }
-
-    body.phase-2-midnight .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    body.phase-2-warm .btn-secondary {
-      background: rgba(158, 107, 24, 0.1);
-      color: #593b0c;
-      border: 1px solid rgba(158, 107, 24, 0.32);
-    }
-
-    body.phase-2-warm .btn-secondary:hover {
-      background: rgba(158, 107, 24, 0.18);
-    }
-
-    .btn-mono {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      letter-spacing: 0.04em;
+    .replay-full-link:hover {
+      opacity: 1;
     }
 
     /* ==========================================================================
-       MODALS (INVESTIGATOR & SHARE / PERSONALIZE)
+       12. ACCESSIBLE MODALS (INVESTIGATOR DOSSIER & SHARE/PERSONALIZE)
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 14, 0.78);
+      z-index: 100;
+      background: rgba(4, 8, 18, 0.76);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      z-index: 60;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.28s ease, visibility 0.28s ease;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
     }
-
     .modal-backdrop.open {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
     }
-
-    .modal-card {
+    .modal-box {
       width: 100%;
       max-width: 440px;
       max-height: 90dvh;
       overflow-y: auto;
-      border-radius: 14px;
-      padding: 24px 20px;
-      background: #0f1b33;
-      border: 1px solid rgba(245, 208, 118, 0.38);
-      color: var(--ivory);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      transform: translateY(12px) scale(0.97);
-      transition: transform 0.28s ease;
+      background: var(--p2-modal-bg);
+      border: 1px solid var(--p2-card-border);
+      border-radius: 16px;
+      padding: 24px 22px;
+      color: var(--p2-text);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--p2-card-border);
+      background: var(--p2-btn-bg);
+      color: var(--p2-text);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover {
+      background: rgba(245, 208, 118, 0.2);
     }
 
-    .modal-backdrop.open .modal-card {
-      transform: translateY(0) scale(1);
+    .dossier-stamp {
+      display: inline-block;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #00cc52;
+      border: 1px solid #00cc52;
+      border-radius: 4px;
+      margin-bottom: 14px;
+    }
+    .dossier-block {
+      margin-bottom: 12px;
+      padding: 12px;
+      background: rgba(128, 128, 128, 0.08);
+      border-radius: 8px;
+      border-left: 3px solid var(--p2-accent);
+      text-align: left;
+    }
+    .dossier-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--p2-muted);
+      margin-bottom: 4px;
+    }
+    .dossier-value {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--p2-text);
+    }
+    .dossier-final {
+      text-align: center;
+      margin-top: 16px;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      color: var(--p2-heading);
+      line-height: 1.5;
     }
 
     .modal-title {
       font-family: var(--font-serif);
-      font-size: 1.35rem;
-      color: var(--gold);
-      margin-bottom: 14px;
-      text-align: center;
+      font-size: 22px;
+      color: var(--p2-heading);
+      margin-bottom: 6px;
+      padding-right: 32px;
     }
-
-    .investigator-dossier {
-      font-family: var(--font-mono);
-      background: rgba(5, 8, 12, 0.75);
-      border: 1px solid rgba(0, 255, 102, 0.3);
-      border-radius: 8px;
-      padding: 16px;
-      font-size: 0.84rem;
-      line-height: 1.7;
-      text-align: left;
-      margin-bottom: 18px;
+    .modal-sub {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--p2-muted);
+      margin-bottom: 16px;
     }
-
-    .dossier-label {
-      color: #7ca38a;
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      display: block;
-      margin-top: 10px;
-    }
-
-    .dossier-label:first-child {
-      margin-top: 0;
-    }
-
-    .dossier-val {
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    .dossier-val.gold {
-      color: var(--gold);
-    }
-
     .form-group {
       margin-bottom: 12px;
       text-align: left;
     }
-
     .form-group label {
       display: block;
-      font-size: 0.78rem;
-      color: #d6dfed;
-      margin-bottom: 5px;
+      font-family: var(--font-sans);
+      font-size: 12px;
       font-weight: 500;
+      color: var(--p2-accent);
+      margin-bottom: 5px;
     }
-
-    .form-control {
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(245, 208, 118, 0.3);
-      background: rgba(6, 12, 24, 0.85);
-      color: #ffffff;
       font-family: var(--font-sans);
-      font-size: 0.9rem;
+      font-size: 14px;
+      color: var(--p2-text);
+      background: var(--p2-input-bg);
+      border: 1px solid var(--p2-card-border);
+      border-radius: 8px;
       outline: none;
     }
-
-    .form-control:focus {
-      border-color: var(--gold);
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--p2-accent);
     }
-
-    .link-preview-box {
-      background: rgba(6, 12, 24, 0.9);
-      border: 1px dashed rgba(245, 208, 118, 0.4);
-      border-radius: 8px;
+    .generated-url-box {
       padding: 10px;
       font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--gold);
+      font-size: 11px;
+      color: var(--p2-accent);
+      background: rgba(128, 128, 128, 0.1);
+      border: 1px solid var(--p2-card-border);
+      border-radius: 8px;
       word-break: break-all;
       margin: 12px 0;
+      user-select: all;
     }
-
-    .copy-feedback {
-      text-align: center;
-      font-size: 0.8rem;
-      color: #6effa8;
-      min-height: 20px;
-      margin-bottom: 8px;
-    }
-
     .modal-actions {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 10px;
+      gap: 8px;
+    }
+    .btn-gold {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+      background: linear-gradient(135deg, #f8da8c 0%, #e4b554 100%);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-outline {
+      flex: 1;
+      min-width: 100px;
+      padding: 10px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--p2-text);
+      background: transparent;
+      border: 1px solid var(--p2-card-border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .copy-feedback {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: #00cc52;
+      margin-top: 8px;
+      min-height: 18px;
+      text-align: center;
     }
   </style>
 </head>
 <body>
-  <!-- Global Atmospheric Overlays -->
-  <div id="crt-overlay" aria-hidden="true"></div>
-  <div id="red-flash-overlay" aria-hidden="true"></div>
-  <div id="golden-bloom-overlay" aria-hidden="true"></div>
+
+  <!-- Global Visual Overlays -->
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div id="red-border-pulse" class="red-border-pulse" aria-hidden="true"></div>
+  <div id="golden-bloom" class="golden-bloom" aria-hidden="true"></div>
+  <div class="phase2-bg" aria-hidden="true"></div>
   <canvas id="stardust-canvas" aria-hidden="true"></canvas>
 
+  <!-- Cinematic Layered Nativity SVG Backdrop (Visible on Screen 7) -->
+  <div id="nativity-backdrop" class="nativity-backdrop" aria-hidden="true">
+    <svg class="nativity-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="starGlow" cx="50%" cy="15%" r="38%">
+          <stop offset="0%" stop-color="#fff9db" stop-opacity="0.95" />
+          <stop offset="22%" stop-color="#f5d076" stop-opacity="0.45" />
+          <stop offset="65%" stop-color="#f5d076" stop-opacity="0.06" />
+          <stop offset="100%" stop-color="#071226" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="lightBeam" x1="50%" y1="14%" x2="50%" y2="96%">
+          <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.34" />
+          <stop offset="55%" stop-color="#f5d076" stop-opacity="0.12" />
+          <stop offset="100%" stop-color="#f5d076" stop-opacity="0.01" />
+        </linearGradient>
+        <radialGradient id="mangerGlow" cx="50%" cy="84%" r="22%">
+          <stop offset="0%" stop-color="#ffe8a3" stop-opacity="0.88" />
+          <stop offset="42%" stop-color="#f5d076" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#071226" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="hillGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#0e1e3a" />
+          <stop offset="100%" stop-color="#060d1c" />
+        </linearGradient>
+        <linearGradient id="hillGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#081226" />
+          <stop offset="100%" stop-color="#030711" />
+        </linearGradient>
+      </defs>
+
+      <rect width="1440" height="900" fill="url(#starGlow)" />
+      <polygon points="720,128 420,900 1020,900" fill="url(#lightBeam)" />
+      <polygon points="720,128 560,900 880,900" fill="url(#lightBeam)" opacity="0.6" />
+
+      <!-- Star of Bethlehem -->
+      <g transform="translate(720, 138)">
+        <circle r="10" fill="#fffdf2" />
+        <path d="M0,-58 L5,-8 L48,0 L5,8 L0,58 L-5,8 L-48,0 L-5,-8 Z" fill="#fff7d6" opacity="0.92" />
+        <path d="M0,-30 L3,-3 L26,0 L3,3 L0,30 L-3,3 L-26,0 L-3,-3 Z" fill="#ffffff" />
+      </g>
+
+      <!-- Distant Bethlehem Hills -->
+      <path d="M0,740 Q320,660 680,725 T1440,700 L1440,900 L0,900 Z" fill="url(#hillGrad1)" opacity="0.85" />
+      <path d="M0,795 Q420,730 780,780 T1440,765 L1440,900 L0,900 Z" fill="url(#hillGrad2)" />
+
+      <!-- Warm Manger Glow -->
+      <ellipse cx="720" cy="790" rx="220" ry="110" fill="url(#mangerGlow)" />
+
+      <!-- Wooden Stable Silhouette -->
+      <g fill="#050914" stroke="#f5d076" stroke-opacity="0.24" stroke-width="1.5">
+        <polygon points="545,675 720,575 895,675 882,688 720,595 558,688" />
+        <rect x="575" y="678" width="14" height="160" />
+        <rect x="851" y="678" width="14" height="160" />
+        <rect x="575" y="676" width="290" height="8" />
+      </g>
+
+      <!-- Holy Family Silhouettes -->
+      <g fill="#040812">
+        <!-- Joseph -->
+        <path d="M628,835 L634,742 C634,724 644,712 654,712 C664,712 672,724 674,742 L682,835 Z" />
+        <circle cx="654" cy="698" r="13" />
+        <line x1="616" y1="692" x2="622" y2="835" stroke="#040812" stroke-width="4" />
+
+        <!-- Mary kneeling -->
+        <path d="M756,835 C756,790 766,752 786,746 C804,742 818,768 824,835 Z" />
+        <circle cx="776" cy="735" r="12" />
+
+        <!-- Manger Cradle -->
+        <path d="M692,808 L748,808 L740,834 L700,834 Z" />
+        <line x1="696" y1="836" x2="744" y2="808" stroke="#040812" stroke-width="4" />
+        <line x1="744" y1="836" x2="696" y2="808" stroke="#040812" stroke-width="4" />
+
+        <!-- Baby Jesus Halo -->
+        <circle cx="720" cy="800" r="14" fill="#ffeaa7" opacity="0.48" />
+        <ellipse cx="720" cy="803" rx="13" ry="6" fill="#fff5d1" opacity="0.92" />
+      </g>
+    </svg>
+  </div>
+
   <!-- ========================================================================
-       SCREEN 1: INITIALIZATION TERMINAL (0–3s)
+       SCREEN 1: INITIALIZATION TERMINAL (0s – 3.5s)
        ======================================================================== -->
-  <section id="screen-1" class="screen" aria-label="System Initialization">
-    <div class="screen-inner">
+  <section id="screen-1" class="screen active" aria-live="polite">
+    <div class="terminal-shell">
       <div id="terminal-output" class="terminal-output"></div>
-      <div class="terminal-footer">PLEASE WAIT...</div>
+      <div class="term-footer">PLEASE WAIT...</div>
     </div>
   </section>
 
   <!-- ========================================================================
-       SCREEN 2: SECURE CONNECTION MONITOR (3–7s)
+       SCREEN 2: CONNECTION ESTABLISHED (3.5s – 7.5s)
        ======================================================================== -->
-  <section id="screen-2" class="screen" aria-label="System Monitor">
+  <section id="screen-2" class="screen">
     <div class="screen-inner">
-      <div class="cyber-panel">
+      <div class="cyber-frame">
         <div class="cyber-header">
-          <span><span class="status-dot"></span>SYSTEM MONITOR</span>
-          <span>ONLINE</span>
+          <div><span class="status-dot"></span>◉ SYSTEM MONITOR</div>
+          <div class="online-group">
+            <span class="online-flicker">ONLINE</span>
+            <span id="utc-clock" class="utc-clock tabular">00:00:00 UTC</span>
+          </div>
         </div>
         <div class="cyber-body">
-          <div class="conn-title">REMOTE CONNECTION ESTABLISHED</div>
-          <div class="meta-grid">
-            <div class="meta-item">
-              <span class="meta-label">SESSION ID</span>
-              <span id="session-id-val" class="meta-val tabular">8X92-4F1A</span>
+          <div class="conn-banner">REMOTE CONNECTION ESTABLISHED</div>
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tele-label">SESSION ID</div>
+              <div id="tele-session" class="tele-val tabular">8X92-4F7A</div>
             </div>
-            <div class="meta-item">
-              <span class="meta-label">DEVICE</span>
-              <span class="meta-val">DETECTED</span>
+            <div class="tele-card">
+              <div class="tele-label">DEVICE</div>
+              <div id="tele-device" class="tele-val">DESKTOP WORKSTATION</div>
             </div>
-            <div class="meta-item">
-              <span class="meta-label">BROWSER</span>
-              <span class="meta-val">DETECTED</span>
+            <div class="tele-card">
+              <div class="tele-label">BROWSER</div>
+              <div class="tele-val">ENCRYPTED ENGINE</div>
             </div>
-            <div class="meta-item">
-              <span class="meta-label">CONNECTION</span>
-              <span class="meta-val">ENCRYPTED</span>
+            <div class="tele-card">
+              <div class="tele-label">CONNECTION</div>
+              <div class="tele-val">TLS 1.3 ENCRYPTED</div>
             </div>
           </div>
 
-          <div class="network-box">
-            <div class="network-label">NETWORK ACTIVITY</div>
+          <div class="network-panel">
             <canvas id="network-canvas"></canvas>
+            <div class="net-label">NETWORK ACTIVITY</div>
+            <div id="packet-badge" class="packet-badge">PACKET TRACE ACTIVE</div>
+            <div id="hex-stream" class="hex-stream tabular">0x7F4A 0x19C2<br>0x00B8 0xE41F</div>
           </div>
-
-          <div class="hex-strip tabular">
-            <span id="hex-stream-left">PKT: 0x4A 0x9F 0x12 0xC8</span>
-            <span id="hex-stream-right">NODES: 14 | LAT: 12ms</span>
-          </div>
-
-          <div id="screen2-toast" class="brief-red-toast">[ALERT] ELEVATED SESSION SIGNATURE DETECTED</div>
-          <div class="scan-status-line">INITIALIZING DEEP SCAN...<span class="terminal-cursor"></span></div>
+        </div>
+        <div class="cyber-footer">
+          <span>INITIALIZING DEEP SCAN...</span>
+          <span style="color: var(--term-grey);">NODE SYNC // VERIFIED</span>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       SCREEN 3: DEEP INVESTIGATION DASHBOARD (7–15s)
+       SCREEN 3: DEEP INVESTIGATION (7.5s – 15.5s)
        ======================================================================== -->
-  <section id="screen-3" class="screen" aria-label="Advanced System Analysis">
+  <section id="screen-3" class="screen">
     <div class="screen-inner">
-      <div class="cyber-panel">
+      <div class="cyber-frame">
         <div class="cyber-header">
-          <span>ADVANCED SYSTEM ANALYSIS</span>
-          <span class="tabular" id="scan-elapsed">ACTIVE</span>
+          <div><span class="status-dot"></span>ADVANCED SYSTEM ANALYSIS</div>
+          <div class="online-group"><span>ACTIVE SCAN</span></div>
         </div>
-        <div class="cyber-body">
-          <div class="analysis-layout">
-            <div class="module-list">
-              <div class="module-card" id="mod-card-1">
-                <div class="module-top">
-                  <span>MODULE 01: BROWSER INSPECTION</span>
-                  <span class="tabular" id="mod-pct-1">0%</span>
-                </div>
-                <div class="module-status" id="mod-status-1">STATUS: ANALYSING...</div>
-                <div class="progress-track"><div class="progress-fill" id="mod-bar-1"></div></div>
-              </div>
 
-              <div class="module-card" id="mod-card-2">
-                <div class="module-top">
-                  <span>MODULE 02: DIGITAL FOOTPRINT</span>
-                  <span class="tabular" id="mod-pct-2">0%</span>
-                </div>
-                <div class="module-status" id="mod-status-2">STATUS: SCANNING...</div>
-                <div class="progress-track"><div class="progress-fill" id="mod-bar-2"></div></div>
+        <div class="analysis-grid">
+          <div class="modules-col">
+            <div class="module-card">
+              <div class="module-top">
+                <span class="module-title">MODULE 01: BROWSER INSPECTION</span>
+                <span id="mod-stat-1" class="module-status">ANALYSING...</span>
               </div>
-
-              <div class="module-card" id="mod-card-3">
-                <div class="module-top">
-                  <span>MODULE 03: ACTIVITY ANALYSIS</span>
-                  <span class="tabular" id="mod-pct-3">0%</span>
-                </div>
-                <div class="module-status" id="mod-status-3">STATUS: PROCESSING...</div>
-                <div class="progress-track"><div class="progress-fill" id="mod-bar-3"></div></div>
-              </div>
-
-              <div class="module-card" id="mod-card-4">
-                <div class="module-top">
-                  <span>MODULE 04: SECURITY AUDIT</span>
-                  <span class="tabular" id="mod-pct-4">0%</span>
-                </div>
-                <div class="module-status" id="mod-status-4">STATUS: RUNNING...</div>
-                <div class="progress-track"><div class="progress-fill" id="mod-bar-4"></div></div>
+              <div class="bar-row">
+                <div class="progress-track"><div id="mod-bar-1" class="progress-fill"></div></div>
+                <span id="mod-pct-1" class="bar-pct tabular">0%</span>
               </div>
             </div>
 
-            <div class="log-terminal" id="live-log-terminal"></div>
+            <div class="module-card">
+              <div class="module-top">
+                <span class="module-title">MODULE 02: DIGITAL FOOTPRINT</span>
+                <span id="mod-stat-2" class="module-status">SCANNING...</span>
+              </div>
+              <div class="bar-row">
+                <div class="progress-track"><div id="mod-bar-2" class="progress-fill"></div></div>
+                <span id="mod-pct-2" class="bar-pct tabular">0%</span>
+              </div>
+            </div>
+
+            <div class="module-card">
+              <div class="module-top">
+                <span class="module-title">MODULE 03: ACTIVITY ANALYSIS</span>
+                <span id="mod-stat-3" class="module-status">PROCESSING...</span>
+              </div>
+              <div class="bar-row">
+                <div class="progress-track"><div id="mod-bar-3" class="progress-fill"></div></div>
+                <span id="mod-pct-3" class="bar-pct tabular">0%</span>
+              </div>
+            </div>
+
+            <div class="module-card">
+              <div class="module-top">
+                <span class="module-title">MODULE 04: SECURITY AUDIT</span>
+                <span id="mod-stat-4" class="module-status">RUNNING...</span>
+              </div>
+              <div class="bar-row">
+                <div class="progress-track"><div id="mod-bar-4" class="progress-fill"></div></div>
+                <span id="mod-pct-4" class="bar-pct tabular">0%</span>
+              </div>
+            </div>
           </div>
 
-          <div id="screen3-alert-banner" class="alert-banner"></div>
+          <div class="live-log-box">
+            <div class="live-log-head">
+              <span>DIAGNOSTIC_STREAM.LOG</span>
+              <span class="tabular">PID: 4092</span>
+            </div>
+            <div id="live-log-body" class="live-log-body"></div>
+          </div>
         </div>
+
+        <div id="alert-slot" class="alert-slot">[WARNING] UNUSUAL PATTERN DETECTED</div>
       </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       SCREEN 4: CONFIDENTIAL REPORT & COUNTDOWN (15–20s + 1.2s FREEZE)
+       SCREEN 4: CONFIDENTIAL REPORT & FINAL VERDICT (15.5s – 21.5s)
        ======================================================================== -->
-  <section id="screen-4" class="screen" aria-label="Critical Analysis">
+  <section id="screen-4" class="screen">
     <div class="screen-inner">
-      <div class="critical-box">
-        <div class="warning-icon" aria-hidden="true">&#9888;</div>
-        <div class="critical-title">&#9888; CRITICAL ANALYSIS &#9888;</div>
-        <div class="critical-sub">SCAN COMPLETED &bull; GENERATING USER REPORT...</div>
+      <div class="verdict-card">
+        <svg class="warn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div class="verdict-title">⚠ CRITICAL ANALYSIS ⚠</div>
+        <div class="verdict-sub">
+          SCAN COMPLETED<br />
+          GENERATING USER REPORT...
+        </div>
 
-        <hr class="report-divider" />
+        <div class="report-divider"></div>
 
         <div class="report-rows">
           <div class="report-row"><span>DIGITAL FOOTPRINT:</span><span>ANALYSED</span></div>
@@ -1295,193 +1457,109 @@
           <div class="report-row"><span>SECURITY STATUS:</span><span>REVIEW REQUIRED</span></div>
         </div>
 
-        <hr class="report-divider" />
+        <div class="report-divider"></div>
 
-        <div class="critical-sub" style="margin-bottom: 0;">PREPARING FINAL VERDICT...</div>
-
+        <div class="verdict-sub">PREPARING FINAL VERDICT...</div>
         <div class="do-not-close">DO NOT CLOSE THIS WINDOW.</div>
 
         <div class="countdown-wrap">
           <div class="countdown-label">FINAL REPORT IN</div>
-          <div id="countdown-digit" class="countdown-digit tabular">03</div>
+          <div id="countdown-num" class="countdown-num tabular">03</div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       SCREEN OVERRIDE: THE BIG TWIST (21–24s)
+       THE BIG TWIST: SYSTEM OVERRIDE (21.5s – 26.5s)
        ======================================================================== -->
-  <section id="screen-override" class="screen" aria-label="System Override">
+  <section id="screen-override" class="screen">
     <div class="screen-inner">
-      <div class="override-box">
-        <div id="ov-line-1" class="override-line">SYSTEM MESSAGE:</div>
-        <div id="ov-line-2" class="override-line accent">WAIT...</div>
-        <div id="ov-line-3" class="override-line accent">WHY ARE WE EVEN JUDGING YOU?</div>
-        <div id="ov-line-4" class="override-line gold-text">OVERRIDE INITIATED...</div>
+      <div id="override-stack" class="override-stack">
+        <div id="ov-1" class="override-line sys-tag">SYSTEM MESSAGE:</div>
+        <div id="ov-2" class="override-line">WAIT...</div>
+        <div id="ov-3" class="override-line">WHY ARE WE EVEN JUDGING YOU?</div>
+      </div>
+    </div>
+  </section>
+  <div id="override-flash" class="override-flash" aria-hidden="true">OVERRIDE INITIATED...</div>
+
+  <!-- ========================================================================
+       PHASE 2 — SCREEN 5: THE MESSAGE
+       ======================================================================== -->
+  <section id="screen-5" class="screen">
+    <div class="screen-inner">
+      <div class="msg-stage">
+        <div id="msg-1" class="msg-line">"No matter what you've searched..."</div>
+        <div id="msg-2" class="msg-line">"No matter what you've done..."</div>
+        <div id="msg-3" class="msg-line">"No matter how many mistakes you've made..."</div>
+        <div id="msg-4" class="msg-line">"No matter how imperfect you think you are..."</div>
       </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       SCREEN 5: THE MESSAGE (PHASE 2)
+       PHASE 2 — SCREEN 6: THE MAIN REVELATION
        ======================================================================== -->
-  <section id="screen-5" class="screen" aria-label="Christmas Message">
+  <section id="screen-6" class="screen">
     <div class="screen-inner">
-      <div class="phase2-text-wrap">
-        <p id="msg-line-1" class="reveal-line">No matter what you've searched...</p>
-        <p id="msg-line-2" class="reveal-line">No matter what you've done...</p>
-        <p id="msg-line-3" class="reveal-line">No matter how many mistakes you've made...</p>
-        <p id="msg-line-4" class="reveal-line">No matter how imperfect you think you are...</p>
+      <div class="revelation-box">
+        <h1 id="rev-h1" class="rev-headline">YOU ARE STILL LOVED. ❤️</h1>
+        <p id="rev-1" class="rev-line">Not because you are perfect.</p>
+        <p id="rev-2" class="rev-line">Not because you have never made mistakes.</p>
+        <p id="rev-3" class="rev-line">But because God's love for you is greater than you can ever imagine.</p>
+        <p id="rev-4" class="rev-line gold-em">Jesus Christ was born for us.</p>
+        <p id="rev-5" class="rev-line">He came into this world to save us, to give us hope, and to show us the true meaning of unconditional love.</p>
       </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       SCREEN 6: THE MAIN REVELATION (PHASE 2)
+       PHASE 2 — SCREEN 7: FINAL CHRISTMAS GREETING
        ======================================================================== -->
-  <section id="screen-6" class="screen" aria-label="You Are Still Loved">
+  <section id="screen-7" class="screen">
     <div class="screen-inner">
-      <div class="phase2-text-wrap">
-        <h1 id="loved-headline" class="loved-headline">YOU ARE STILL LOVED. &#10084;&#65039;</h1>
-        <div id="loved-body" class="loved-body">
-          <p>Not because you are perfect.</p>
-          <p>Not because you have never made mistakes.</p>
-          <p>But because God's love for you is greater than you can ever imagine.</p>
-          <p><strong>Jesus Christ was born for us.</strong></p>
-          <p>He came into this world to save us, to give us hope, and to show us the true meaning of unconditional love.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+      <div class="greeting-wrap">
+        <article class="greeting-card">
+          <div class="star-eyebrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="30" height="30">
+              <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z" />
+            </svg>
+          </div>
 
-  <!-- ========================================================================
-       SCREEN 7: FINAL CHRISTMAS GREETING & NATIVITY SCENE
-       ======================================================================== -->
-  <section id="screen-7" class="screen" aria-label="Merry Christmas Greeting">
-    <div class="screen-inner">
-      <!-- Layered Warm-Lit SVG Nativity Illustration -->
-      <div class="nativity-banner" aria-hidden="true">
-        <svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#09152b" />
-              <stop offset="60%" stop-color="#172c52" />
-              <stop offset="100%" stop-color="#2c3e66" />
-            </linearGradient>
-            <radialGradient id="starGlow" cx="50%" cy="22%" r="48%">
-              <stop offset="0%" stop-color="#fff9db" stop-opacity="0.95" />
-              <stop offset="22%" stop-color="#f5d076" stop-opacity="0.45" />
-              <stop offset="60%" stop-color="#f5d076" stop-opacity="0.08" />
-              <stop offset="100%" stop-color="#f5d076" stop-opacity="0" />
-            </radialGradient>
-            <radialGradient id="mangerGlow" cx="50%" cy="82%" r="30%">
-              <stop offset="0%" stop-color="#ffe8a3" stop-opacity="0.85" />
-              <stop offset="50%" stop-color="#f5c45e" stop-opacity="0.25" />
-              <stop offset="100%" stop-color="#f5c45e" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.34" />
-              <stop offset="100%" stop-color="#f5d076" stop-opacity="0.02" />
-            </linearGradient>
-          </defs>
+          <h1 id="final-headline" class="greeting-title">MERRY CHRISTMAS!</h1>
 
-          <!-- Sky Backdrop -->
-          <rect width="800" height="260" fill="url(#nightSky)" />
-          <rect width="800" height="260" fill="url(#starGlow)" />
+          <div class="greeting-body">
+            <p class="greeting-dear">Dear <span id="final-recipient">Friend</span>,</p>
 
-          <!-- Subtle Distant Stars -->
-          <circle cx="95" cy="42" r="1.4" fill="#fff6d6" opacity="0.7" />
-          <circle cx="170" cy="78" r="1.1" fill="#fff6d6" opacity="0.55" />
-          <circle cx="245" cy="34" r="1.5" fill="#fff6d6" opacity="0.8" />
-          <circle cx="560" cy="46" r="1.4" fill="#fff6d6" opacity="0.75" />
-          <circle cx="640" cy="72" r="1.2" fill="#fff6d6" opacity="0.6" />
-          <circle cx="720" cy="38" r="1.6" fill="#fff6d6" opacity="0.8" />
+            <div id="default-message-block">
+              <p style="margin-bottom: 12px;">This Christmas, remember that you are loved beyond measure.</p>
+              <p style="margin-bottom: 12px;">Jesus wasn't born because humanity was perfect. He was born because we needed His love, His grace and His salvation.</p>
+              <p style="margin-bottom: 12px;">May you not just celebrate the birth of Jesus on December 25th, but experience His presence in your heart every single day.</p>
+              <p>May your life be filled with His love, peace, hope and grace.</p>
+            </div>
 
-          <!-- Heavenly Light Beam from Star to Manger -->
-          <polygon points="400,56 310,240 490,240" fill="url(#beamGrad)" />
+            <blockquote id="final-custom-msg" class="custom-note"></blockquote>
 
-          <!-- Star of Bethlehem -->
-          <g transform="translate(400,56)">
-            <path d="M0,-28 L4,-5 L24,0 L4,5 L0,28 L-4,5 L-24,0 L-4,-5 Z" fill="#fff9e0" />
-            <circle cx="0" cy="0" r="5" fill="#ffffff" />
-          </g>
+            <p class="greeting-wish">Wishing you and your family a blessed Christmas! ❤️</p>
 
-          <!-- Distant Bethlehem Hills -->
-          <path d="M0,210 Q180,155 370,198 T800,185 L800,260 L0,260 Z" fill="#111d36" />
-          <path d="M0,228 Q260,192 520,222 T800,212 L800,260 L0,260 Z" fill="#0b1324" />
+            <div class="greeting-sign">
+              With love,
+              <strong id="final-sender">A Friend Who Cares</strong>
+            </div>
+          </div>
 
-          <!-- Warm Manger Glow -->
-          <ellipse cx="400" cy="212" rx="135" ry="52" fill="url(#mangerGlow)" />
+          <div class="reason-footer">CHRIST IS THE REASON FOR THE SEASON.</div>
+        </article>
 
-          <!-- Minimal Stable Silhouette -->
-          <g fill="#090f1d">
-            <polygon points="275,152 400,98 525,152 515,158 400,108 285,158" />
-            <rect x="296" y="150" width="9" height="90" />
-            <rect x="495" y="150" width="9" height="90" />
-          </g>
-
-          <!-- Joseph Silhouette (Left) -->
-          <g fill="#0c1528">
-            <circle cx="352" cy="166" r="10" />
-            <path d="M336,238 C337,196 342,178 352,178 C362,178 368,196 370,238 Z" />
-            <rect x="331" y="155" width="3" height="83" rx="1.5" />
-          </g>
-
-          <!-- Mary Silhouette (Right, kneeling gently) -->
-          <g fill="#0c1528">
-            <circle cx="446" cy="176" r="9.5" />
-            <path d="M430,238 C432,202 438,187 447,187 C457,187 465,204 468,238 Z" />
-          </g>
-
-          <!-- Manger & Baby Jesus -->
-          <g>
-            <!-- Halo -->
-            <circle cx="400" cy="210" r="15" fill="#fff5cc" opacity="0.32" />
-            <!-- Baby Jesus wrapped -->
-            <ellipse cx="400" cy="212" rx="14" ry="7" fill="#fff4d2" />
-            <circle cx="394" cy="210" r="5" fill="#ffefc2" />
-            <!-- Wooden Manger -->
-            <path d="M380,216 L420,216 L414,230 L386,230 Z" fill="#171210" />
-            <path d="M386,230 L380,242 M414,230 L420,242" stroke="#171210" stroke-width="3.5" stroke-linecap="round" />
-          </g>
-
-          <!-- Ground Foreground -->
-          <rect x="0" y="238" width="800" height="22" fill="#070c18" />
-        </svg>
-      </div>
-
-      <!-- Greeting Card Content -->
-      <div class="greeting-card">
-        <h2 id="final-heading" class="greeting-heading">MERRY CHRISTMAS!</h2>
-        <p id="final-salutation" class="greeting-salutation">Dear Friend,</p>
-
-        <p class="greeting-text">
-          This Christmas, remember that you are loved beyond measure.
-        </p>
-        <p class="greeting-text">
-          Jesus wasn't born because humanity was perfect. He was born because we needed His love, His grace and His salvation.
-        </p>
-        <p class="greeting-text">
-          May you not just celebrate the birth of Jesus on December 25th, but experience His presence in your heart every single day.
-        </p>
-        <p class="greeting-text">
-          May your life be filled with His love, peace, hope and grace.
-        </p>
-
-        <div id="final-custom-msg" class="custom-msg-box"></div>
-
-        <p class="greeting-wish">Wishing you and your family a blessed Christmas! &#10084;&#65039;</p>
-        <p class="greeting-signoff">With love,<br /><strong id="final-sender">Your Friend</strong></p>
-
-        <div class="greeting-footer-tag">CHRIST IS THE REASON FOR THE SEASON.</div>
+        <button id="btn-investigator" class="investigator-btn" type="button">[ REVEAL THE INVESTIGATOR ]</button>
 
         <div class="action-bar">
-          <button type="button" id="btn-investigator" class="btn btn-primary btn-mono">[ REVEAL THE INVESTIGATOR ]</button>
-          <button type="button" id="btn-replay-reveal" class="btn btn-secondary">Replay Reveal</button>
-          <button type="button" id="btn-replay-full" class="btn btn-secondary">Replay Full Prank</button>
-          <button type="button" id="btn-share-open" class="btn btn-secondary">Share / Personalize</button>
+          <button id="btn-replay-reveal" class="action-btn" type="button">✨ Replay Reveal</button>
+          <button id="btn-share-open" class="action-btn" type="button">🎁 Share / Personalize</button>
         </div>
+
+        <button id="btn-replay-full" class="replay-full-link" type="button">Replay full experience from start</button>
       </div>
     </div>
   </section>
@@ -1489,63 +1567,67 @@
   <!-- ========================================================================
        MODAL 1: REVEAL THE INVESTIGATOR
        ======================================================================== -->
-  <div id="modal-investigator" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inv-modal-title">
-    <div class="modal-card">
-      <h3 id="inv-modal-title" class="modal-title">Case File Closed</h3>
-      <div class="investigator-dossier">
-        <span class="dossier-label">INVESTIGATION CONDUCTED BY:</span>
-        <span id="dossier-sender" class="dossier-val">Your Friend</span>
+  <div id="modal-investigator" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inv-title">
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close="modal-investigator" aria-label="Close modal">✕</button>
+      <div id="inv-title" class="dossier-stamp">CASE CLOSED // CLASSIFIED</div>
 
-        <span class="dossier-label">CHARGE:</span>
-        <span class="dossier-val">Being too curious about your browser. &#128514;</span>
-
-        <span class="dossier-label">FINAL MESSAGE:</span>
-        <span class="dossier-val gold">MERRY CHRISTMAS!<br />JESUS LOVES YOU &#10084;&#65039;</span>
+      <div class="dossier-block">
+        <div class="dossier-label">INVESTIGATION CONDUCTED BY:</div>
+        <div id="dossier-sender" class="dossier-value">A Friend Who Cares</div>
       </div>
-      <div class="modal-actions">
-        <button type="button" id="btn-close-investigator" class="btn btn-primary">Close</button>
+
+      <div class="dossier-block">
+        <div class="dossier-label">CHARGE:</div>
+        <div class="dossier-value">Being too curious about your browser. 😂</div>
+      </div>
+
+      <div class="dossier-final">
+        MERRY CHRISTMAS!<br />
+        <strong>JESUS LOVES YOU ❤️</strong>
       </div>
     </div>
   </div>
 
   <!-- ========================================================================
-       MODAL 2: SHARE / PERSONALIZE LINK GENERATOR
+       MODAL 2: SHARE / PERSONALIZE LINK
        ======================================================================== -->
-  <div id="modal-share" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
-    <div class="modal-card">
-      <h3 id="share-modal-title" class="modal-title">Personalize &amp; Share</h3>
+  <div id="modal-share" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <div class="modal-box">
+      <button class="modal-close" type="button" data-close="modal-share" aria-label="Close modal">✕</button>
+      <h2 id="share-title" class="modal-title">Share / Personalize</h2>
+      <p class="modal-sub">Generate a personalized Christmas Breach link for a friend or family member.</p>
 
       <div class="form-group">
         <label for="input-to">Recipient's Name</label>
-        <input type="text" id="input-to" class="form-control" placeholder="e.g. Rahul" maxlength="50" />
+        <input id="input-to" type="text" placeholder="e.g., Rahul, Priya, John" maxlength="40" />
       </div>
 
       <div class="form-group">
         <label for="input-from">Your Name</label>
-        <input type="text" id="input-from" class="form-control" placeholder="e.g. Priya" maxlength="50" />
+        <input id="input-from" type="text" placeholder="e.g., David" maxlength="40" />
       </div>
 
       <div class="form-group">
         <label for="input-msg">Optional Custom Message</label>
-        <textarea id="input-msg" class="form-control" rows="2" placeholder="Add a personal note..." maxlength="220"></textarea>
+        <textarea id="input-msg" rows="2" placeholder="Leave blank for the default Christmas message..." maxlength="220"></textarea>
       </div>
 
       <div class="form-group">
-        <label for="input-bg">Christmas Reveal Theme</label>
-        <select id="input-bg" class="form-control">
-          <option value="midnight">Midnight Blue (Default)</option>
+        <label for="input-bg">Theme</label>
+        <select id="input-bg">
+          <option value="midnight">Midnight Blue</option>
           <option value="warm">Warm Cream</option>
         </select>
       </div>
 
-      <div id="generated-link-preview" class="link-preview-box"></div>
-      <div id="copy-feedback" class="copy-feedback"></div>
+      <div id="generated-url" class="generated-url-box"></div>
 
       <div class="modal-actions">
-        <button type="button" id="btn-copy-link" class="btn btn-primary">Copy Link</button>
-        <button type="button" id="btn-native-share" class="btn btn-secondary">Share</button>
-        <button type="button" id="btn-close-share" class="btn btn-secondary">Close</button>
+        <button id="btn-copy-link" class="btn-gold" type="button">Copy Link</button>
+        <button id="btn-native-share" class="btn-outline" type="button" style="display: none;">Share</button>
       </div>
+      <div id="copy-feedback" class="copy-feedback" aria-live="polite"></div>
     </div>
   </div>
 
@@ -1553,962 +1635,926 @@
     (function () {
       'use strict';
 
-      /* ======================================================================
-         1. SAFE URL PERSONALIZATION (STRICT .textContent SANITIZATION)
-         ====================================================================== */
-      function sanitizeParam(val, maxLen) {
-        if (!val || typeof val !== 'string') return '';
-        return val.replace(/[\r\n\t]+/g, ' ').trim().slice(0, maxLen);
-      }
-
+      /* ==========================================================================
+         1. SAFE URL PERSONALIZATION PARSING (ZERO XSS — STRICT .textContent)
+         ========================================================================== */
       const urlParams = new URLSearchParams(window.location.search);
-      const personalConfig = {
-        to: sanitizeParam(urlParams.get('to'), 50),
-        from: sanitizeParam(urlParams.get('from'), 50),
-        msg: sanitizeParam(urlParams.get('msg'), 240),
-        bg: urlParams.get('bg') === 'warm' ? 'warm' : 'midnight'
+      const rawTo = (urlParams.get('to') || '').trim();
+      const rawFrom = (urlParams.get('from') || '').trim();
+      const rawMsg = (urlParams.get('msg') || '').trim();
+      const rawBg = (urlParams.get('bg') || 'midnight').trim().toLowerCase();
+
+      const config = {
+        hasCustomTo: rawTo.length > 0,
+        to: rawTo || 'Friend',
+        from: rawFrom || 'A Friend Who Cares',
+        msg: rawMsg,
+        bg: rawBg === 'warm' ? 'warm' : 'midnight'
       };
 
-      function applyPersonalizationToDOM() {
-        const headingEl = document.getElementById('final-heading');
-        const salutationEl = document.getElementById('final-salutation');
-        const senderEl = document.getElementById('final-sender');
-        const customMsgEl = document.getElementById('final-custom-msg');
-        const dossierSenderEl = document.getElementById('dossier-sender');
-
-        const recipientName = personalConfig.to || 'Friend';
-        const senderName = personalConfig.from || 'Your Friend';
-
-        headingEl.textContent = personalConfig.to
-          ? 'MERRY CHRISTMAS, ' + personalConfig.to.toUpperCase() + '!'
-          : 'MERRY CHRISTMAS!';
-
-        salutationEl.textContent = 'Dear ' + recipientName + ',';
-        senderEl.textContent = senderName;
-        dossierSenderEl.textContent = senderName;
-
-        if (personalConfig.msg) {
-          customMsgEl.textContent = '"' + personalConfig.msg + '"';
-          customMsgEl.classList.add('has-msg');
-        } else {
-          customMsgEl.textContent = '';
-          customMsgEl.classList.remove('has-msg');
-        }
+      if (config.bg === 'warm') {
+        document.body.classList.add('theme-warm');
       }
 
-      /* ======================================================================
-         2. SAFE FULLSCREEN HELPER (ZERO UNHANDLED REJECTIONS / ZERO LOAD CALLS)
-         ====================================================================== */
-      (function initSafeFullscreen() {
-        let attempted = false;
+      // Inject personalized text safely (remains invisible until Phase 2 Screen 7)
+      document.getElementById('final-recipient').textContent = config.to;
+      document.getElementById('final-sender').textContent = config.from;
+      document.getElementById('dossier-sender').textContent = config.from;
+      document.getElementById('final-headline').textContent = config.hasCustomTo
+        ? `MERRY CHRISTMAS, ${config.to.toUpperCase()}!`
+        : 'MERRY CHRISTMAS!';
 
-        function tryEnterFullscreen(e) {
-          if (attempted) return;
-          try {
-            if (e && e.target && typeof e.target.closest === 'function') {
-              if (e.target.closest('button, a, input, textarea, select, label')) {
-                return;
-              }
-            }
-            attempted = true;
-            window.removeEventListener('pointerdown', tryEnterFullscreen);
-            window.removeEventListener('keydown', tryEnterFullscreen);
+      if (config.msg.length > 0) {
+        const customEl = document.getElementById('final-custom-msg');
+        customEl.textContent = config.msg;
+        customEl.classList.add('has-msg');
+        document.getElementById('default-message-block').style.display = 'none';
+      }
 
-            const fsEnabled = document.fullscreenEnabled || document.webkitFullscreenEnabled;
-            if (!fsEnabled) return;
-
-            if (document.fullscreenElement || document.webkitFullscreenElement) return;
-
-            const docEl = document.documentElement;
-            const reqFn = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
-            if (typeof reqFn === 'function') {
-              const res = reqFn.call(docEl);
-              if (res && typeof res.catch === 'function') {
-                res.catch(function () {});
-              }
-            }
-          } catch (_) {}
+      /* ==========================================================================
+         2. SELF-CONTAINED WEB AUDIO ENGINE (SMOOTH ENVELOPES, ZERO CLICKS/POPS)
+         ========================================================================== */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.activeNodes = new Set();
+          this.musicTimer = null;
+          this.musicMaster = null;
+          this.humNode = null;
+          this.humGain = null;
         }
 
-        window.addEventListener('pointerdown', tryEnterFullscreen, { passive: true });
-        window.addEventListener('keydown', tryEnterFullscreen, { passive: true });
-      })();
-
-      /* ======================================================================
-         3. SAFE WEB AUDIO ENGINE (ZERO RangeError / InvalidStateError)
-         ====================================================================== */
-      const SoundEngine = {
-        ctx: null,
-        activeNodes: [],
-        musicTimer: null,
-
-        ensureContext: function () {
+        init() {
           try {
             if (!this.ctx) {
               const AudioCtx = window.AudioContext || window.webkitAudioContext;
-              if (!AudioCtx) return null;
-              this.ctx = new AudioCtx();
+              if (AudioCtx) this.ctx = new AudioCtx();
             }
-            if (this.ctx.state === 'suspended') {
-              const p = this.ctx.resume();
-              if (p && typeof p.catch === 'function') p.catch(function () {});
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
             }
-            return this.ctx;
-          } catch (_) {
-            return null;
+          } catch (e) {}
+        }
+
+        isReady() {
+          return !!(this.ctx && this.ctx.state === 'running');
+        }
+
+        trackNode(node) {
+          this.activeNodes.add(node);
+          node.onended = () => {
+            this.activeNodes.delete(node);
+            try { node.disconnect(); } catch (e) {}
+          };
+        }
+
+        playTypeClick() {
+          if (!this.isReady()) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(760 + Math.random() * 260, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.014, now + 0.004);
+            gain.gain.linearRampToValueAtTime(0.0001, now + 0.022);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            this.trackNode(osc);
+            osc.start(now);
+            osc.stop(now + 0.026);
+          } catch (e) {}
+        }
+
+        playBlip(freq = 920) {
+          if (!this.isReady()) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.022, now + 0.01);
+            gain.gain.linearRampToValueAtTime(0.0001, now + 0.085);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            this.trackNode(osc);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } catch (e) {}
+        }
+
+        playWarningBeep() {
+          if (!this.isReady()) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.linearRampToValueAtTime(320, now + 0.22);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.06, now + 0.015);
+            gain.gain.linearRampToValueAtTime(0.0001, now + 0.25);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            this.trackNode(osc);
+            osc.start(now);
+            osc.stop(now + 0.27);
+          } catch (e) {}
+        }
+
+        playCountdownTick() {
+          if (!this.isReady()) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.linearRampToValueAtTime(58, now + 0.32);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.13, now + 0.018);
+            gain.gain.linearRampToValueAtTime(0.0001, now + 0.38);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            this.trackNode(osc);
+            osc.start(now);
+            osc.stop(now + 0.4);
+          } catch (e) {}
+        }
+
+        playStaticBurst() {
+          if (!this.isReady()) return;
+          try {
+            const now = this.ctx.currentTime;
+            const dur = 0.5;
+            const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < ch.length; i++) {
+              ch[i] = (Math.random() * 2 - 1) * (i % 360 < 180 ? 0.55 : 0.14);
+            }
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(1350, now);
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.08, now + 0.02);
+            gain.gain.linearRampToValueAtTime(0.0001, now + dur);
+            src.connect(bp);
+            bp.connect(gain);
+            gain.connect(this.ctx.destination);
+            this.trackNode(src);
+            src.start(now);
+            src.stop(now + dur + 0.02);
+          } catch (e) {}
+        }
+
+        startDataHum() {
+          this.stopDataHum();
+          if (!this.isReady()) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const lp = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(56, now);
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(135, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.022, now + 0.5);
+            osc.connect(lp);
+            lp.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            this.humNode = osc;
+            this.humGain = gain;
+          } catch (e) {}
+        }
+
+        stopDataHum() {
+          if (this.humNode) {
+            try {
+              const now = this.ctx ? this.ctx.currentTime : 0;
+              if (this.humGain && this.ctx) {
+                this.humGain.gain.cancelScheduledValues(now);
+                this.humGain.gain.setValueAtTime(this.humGain.gain.value || 0.001, now);
+                this.humGain.gain.linearRampToValueAtTime(0.0001, now + 0.05);
+              }
+              this.humNode.stop(now + 0.06);
+            } catch (e) {}
+            this.humNode = null;
+            this.humGain = null;
           }
-        },
+        }
 
-        trackNode: function (node) {
-          if (node) this.activeNodes.push(node);
-        },
+        // Peaceful polyphonic "Silent Night" instrumental (smooth looping)
+        startSilentNight(runId, isRunActive) {
+          this.stopSilentNight();
+          if (!this.isReady()) return;
+          try {
+            const now = this.ctx.currentTime;
+            const master = this.ctx.createGain();
+            master.gain.setValueAtTime(0.0001, now);
+            master.gain.linearRampToValueAtTime(0.24, now + 2.2);
 
-        stopAll: function () {
+            const lp = this.ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(2000, now);
+
+            const delay = this.ctx.createDelay();
+            delay.delayTime.setValueAtTime(0.32, now);
+            const delayGain = this.ctx.createGain();
+            delayGain.gain.setValueAtTime(0.22, now);
+
+            master.connect(lp);
+            lp.connect(this.ctx.destination);
+            lp.connect(delay);
+            delay.connect(delayGain);
+            delayGain.connect(this.ctx.destination);
+            this.musicMaster = master;
+
+            const N = {
+              C3: 130.81, F3: 174.61, G3: 196.00, A3: 220.00,
+              C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+              C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46
+            };
+
+            const score = [
+              [N.G4, 1.5, [N.C3, N.E4]], [N.A4, 0.5, null], [N.G4, 1, null], [N.E4, 3, [N.C3, N.G3]],
+              [N.G4, 1.5, [N.C3, N.E4]], [N.A4, 0.5, null], [N.G4, 1, null], [N.E4, 3, [N.C3, N.G3]],
+              [N.D5, 2, [N.G3, N.B4]], [N.D5, 1, null], [N.B4, 3, [N.G3, N.D4]],
+              [N.C5, 2, [N.C3, N.E4]], [N.C5, 1, null], [N.G4, 3, [N.C3, N.E4]],
+              [N.A4, 2, [N.F3, N.C4]], [N.A4, 1, null], [N.C5, 1.5, [N.F3, N.A3]], [N.B4, 0.5, null], [N.A4, 1, null],
+              [N.G4, 1.5, [N.C3, N.E4]], [N.A4, 0.5, null], [N.G4, 1, null], [N.E4, 3, [N.C3, N.G3]],
+              [N.D5, 2, [N.G3, N.B4]], [N.D5, 1, null], [N.F5, 1.5, [N.G3, N.B4]], [N.D5, 0.5, null], [N.B4, 1, null],
+              [N.C5, 3, [N.C3, N.E4]], [N.E5, 3, [N.C3, N.G3]],
+              [N.C5, 1.5, [N.C3, N.E4]], [N.G4, 0.5, null], [N.E4, 1, null], [N.G4, 1.5, [N.G3, N.B4]], [N.F4, 0.5, null], [N.D4, 1, null],
+              [N.C4, 5, [N.C3, N.E4, N.G4]]
+            ];
+
+            const beatSec = 0.52;
+            let idx = 0;
+
+            const playVoice = (freq, dur, isPad) => {
+              if (!this.isReady() || !this.musicMaster) return;
+              const t = this.ctx.currentTime;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = isPad ? 'sine' : 'triangle';
+              osc.frequency.setValueAtTime(freq, t);
+              const peak = isPad ? 0.13 : 0.21;
+              gain.gain.setValueAtTime(0.0001, t);
+              gain.gain.linearRampToValueAtTime(peak, t + (isPad ? 0.28 : 0.05));
+              gain.gain.linearRampToValueAtTime(0.0001, t + dur * 1.12);
+              osc.connect(gain);
+              gain.connect(this.musicMaster);
+              this.trackNode(osc);
+              osc.start(t);
+              osc.stop(t + dur * 1.16);
+            };
+
+            const step = () => {
+              if (!isRunActive(runId) || !this.musicMaster) return;
+              const [mel, beats, chord] = score[idx];
+              const dur = beats * beatSec;
+              playVoice(mel, dur, false);
+              if (chord) chord.forEach(f => playVoice(f, dur * 1.35, true));
+              idx = (idx + 1) % score.length;
+              this.musicTimer = setTimeout(step, dur * 1000);
+            };
+            step();
+          } catch (e) {}
+        }
+
+        stopSilentNight() {
           if (this.musicTimer) {
             clearTimeout(this.musicTimer);
             this.musicTimer = null;
           }
-          for (let i = 0; i < this.activeNodes.length; i++) {
-            const node = this.activeNodes[i];
-            try {
-              if (typeof node.stop === 'function') node.stop();
-            } catch (_) {}
-            try {
-              if (typeof node.disconnect === 'function') node.disconnect();
-            } catch (_) {}
+          if (this.musicMaster) {
+            try { this.musicMaster.disconnect(); } catch (e) {}
+            this.musicMaster = null;
           }
-          this.activeNodes = [];
-        },
-
-        playKeyTick: function () {
-          try {
-            const ctx = this.ensureContext();
-            if (!ctx || ctx.state !== 'running') return;
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(680 + Math.random() * 240, now);
-            gain.gain.setValueAtTime(0.018, now);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            this.trackNode(osc);
-            this.trackNode(gain);
-            osc.start(now);
-            osc.stop(now + 0.032);
-          } catch (_) {}
-        },
-
-        playWarningBeep: function (freq, duration) {
-          try {
-            const ctx = this.ensureContext();
-            if (!ctx || ctx.state !== 'running') return;
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(freq || 440, now);
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + (duration || 0.18));
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            this.trackNode(osc);
-            this.trackNode(gain);
-            osc.start(now);
-            osc.stop(now + (duration || 0.18) + 0.02);
-          } catch (_) {}
-        },
-
-        playGlitchBurst: function () {
-          try {
-            const ctx = this.ensureContext();
-            if (!ctx || ctx.state !== 'running') return;
-            const now = ctx.currentTime;
-            const bufferSize = Math.floor(ctx.sampleRate * 0.45);
-            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-            const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) {
-              data[i] = (Math.random() * 2 - 1) * (i % 900 < 450 ? 0.55 : 0.18);
-            }
-            const src = ctx.createBufferSource();
-            src.buffer = buffer;
-            const gain = ctx.createGain();
-            gain.gain.setValueAtTime(0.07, now);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.44);
-            src.connect(gain);
-            gain.connect(ctx.destination);
-            this.trackNode(src);
-            this.trackNode(gain);
-            src.start(now);
-            src.stop(now + 0.45);
-          } catch (_) {}
-        },
-
-        playSilentNight: function (runId, isCurrentRun) {
-          const self = this;
-          // Peaceful polyphonic "Silent Night" melody + warm bass pad (frequencies in Hz)
-          const notes = [
-            { m: 392.00, b: 130.81, d: 0.9 }, // G4
-            { m: 440.00, b: 130.81, d: 0.35 }, // A4
-            { m: 392.00, b: 130.81, d: 0.6 }, // G4
-            { m: 329.63, b: 130.81, d: 1.45 }, // E4
-            { m: 392.00, b: 130.81, d: 0.9 }, // G4
-            { m: 440.00, b: 130.81, d: 0.35 }, // A4
-            { m: 392.00, b: 130.81, d: 0.6 }, // G4
-            { m: 329.63, b: 130.81, d: 1.45 }, // E4
-            { m: 587.33, b: 196.00, d: 1.1 }, // D5
-            { m: 587.33, b: 196.00, d: 0.55 }, // D5
-            { m: 493.88, b: 196.00, d: 1.45 }, // B4
-            { m: 523.25, b: 130.81, d: 1.1 }, // C5
-            { m: 523.25, b: 130.81, d: 0.55 }, // C5
-            { m: 392.00, b: 130.81, d: 1.55 }, // G4
-            { m: 440.00, b: 174.61, d: 1.05 }, // A4
-            { m: 440.00, b: 174.61, d: 0.55 }, // A4
-            { m: 523.25, b: 174.61, d: 0.85 }, // C5
-            { m: 493.88, b: 174.61, d: 0.4 }, // B4
-            { m: 440.00, b: 174.61, d: 0.6 }, // A4
-            { m: 392.00, b: 130.81, d: 0.9 }, // G4
-            { m: 440.00, b: 130.81, d: 0.35 }, // A4
-            { m: 392.00, b: 130.81, d: 0.6 }, // G4
-            { m: 329.63, b: 130.81, d: 1.75 }  // E4
-          ];
-
-          let idx = 0;
-
-          function scheduleNext() {
-            if (!isCurrentRun(runId)) return;
-            try {
-              const ctx = self.ensureContext();
-              const n = notes[idx];
-              if (ctx && ctx.state === 'running') {
-                const now = ctx.currentTime;
-                // Melody voice (warm triangle)
-                const oscM = ctx.createOscillator();
-                const gainM = ctx.createGain();
-                oscM.type = 'triangle';
-                oscM.frequency.setValueAtTime(n.m, now);
-                gainM.gain.setValueAtTime(0.0001, now);
-                gainM.gain.linearRampToValueAtTime(0.055, now + 0.08);
-                gainM.gain.exponentialRampToValueAtTime(0.0001, now + n.d + 0.35);
-                oscM.connect(gainM);
-                gainM.connect(ctx.destination);
-                self.trackNode(oscM);
-                self.trackNode(gainM);
-                oscM.start(now);
-                oscM.stop(now + n.d + 0.4);
-
-                // Warm bass pad voice (soft sine)
-                const oscB = ctx.createOscillator();
-                const gainB = ctx.createGain();
-                oscB.type = 'sine';
-                oscB.frequency.setValueAtTime(n.b, now);
-                gainB.gain.setValueAtTime(0.0001, now);
-                gainB.gain.linearRampToValueAtTime(0.032, now + 0.14);
-                gainB.gain.exponentialRampToValueAtTime(0.0001, now + n.d + 0.45);
-                oscB.connect(gainB);
-                gainB.connect(ctx.destination);
-                self.trackNode(oscB);
-                self.trackNode(gainB);
-                oscB.start(now);
-                oscB.stop(now + n.d + 0.5);
-              }
-              idx = (idx + 1) % notes.length;
-              self.musicTimer = setTimeout(scheduleNext, n.d * 1000);
-            } catch (_) {}
-          }
-
-          scheduleNext();
         }
-      };
 
-      // Silent AudioContext unlock on any user gesture
-      window.addEventListener('pointerdown', function () {
-        SoundEngine.ensureContext();
-      }, { passive: true });
-      window.addEventListener('keydown', function () {
-        SoundEngine.ensureContext();
-      }, { passive: true });
-
-      /* ======================================================================
-         4. CENTRALIZED APP CONTROLLER (STRICT LIFECYCLE & STATE MACHINE)
-         ====================================================================== */
-      const AppController = {
-        runId: 0,
-        timeouts: [],
-        intervals: [],
-        rafs: [],
-        activeScreenId: null,
-        networkCanvasState: null,
-        stardustState: null,
-
-        isCurrent: function (id) {
-          return this.runId === id;
-        },
-
-        setTimeout: function (fn, delay, runId) {
-          const self = this;
-          const t = setTimeout(function () {
-            if (self.isCurrent(runId)) fn();
-          }, delay);
-          this.timeouts.push(t);
-          return t;
-        },
-
-        setInterval: function (fn, delay, runId) {
-          const self = this;
-          const iv = setInterval(function () {
-            if (self.isCurrent(runId)) fn();
-          }, delay);
-          this.intervals.push(iv);
-          return iv;
-        },
-
-        requestAnimationFrame: function (fn, runId) {
-          const self = this;
-          const r = requestAnimationFrame(function (ts) {
-            if (self.isCurrent(runId)) fn(ts);
+        stopAll() {
+          this.stopDataHum();
+          this.stopSilentNight();
+          this.activeNodes.forEach(node => {
+            try { node.stop(); } catch (e) {}
+            try { node.disconnect(); } catch (e) {}
           });
-          this.rafs.push(r);
-          return r;
-        },
+          this.activeNodes.clear();
+        }
+      }
 
-        cleanup: function () {
+      /* ==========================================================================
+         3. CENTRALIZED APPCONTROLLER (ZERO RACE CONDITIONS, STRICT STATE MACHINE)
+         ========================================================================== */
+      class AppController {
+        constructor() {
+          this.runId = 0;
+          this.timeouts = new Set();
+          this.intervals = new Set();
+          this.rafs = new Set();
+          this.audio = new SoundEngine();
+          this.activeCanvasResize = null;
+          this.stardustResize = null;
+          this.inPhase2 = false;
+
+          this.bindGlobalUnlock();
+          this.bindResize();
+        }
+
+        bindGlobalUnlock() {
+          const unlock = () => {
+            this.audio.init();
+            if (this.inPhase2 && !this.audio.musicTimer && this.audio.isReady()) {
+              const currentId = this.runId;
+              this.audio.startSilentNight(currentId, id => id === this.runId);
+            }
+          };
+          window.addEventListener('pointerdown', unlock, { passive: true });
+          window.addEventListener('touchstart', unlock, { passive: true });
+          window.addEventListener('keydown', unlock, { passive: true });
+        }
+
+        bindResize() {
+          window.addEventListener('resize', () => {
+            if (this.activeCanvasResize) this.activeCanvasResize();
+            if (this.stardustResize) this.stardustResize();
+          });
+        }
+
+        schedule(runId, fn, ms) {
+          const id = setTimeout(() => {
+            this.timeouts.delete(id);
+            if (runId !== this.runId) return;
+            fn();
+          }, ms);
+          this.timeouts.add(id);
+          return id;
+        }
+
+        repeat(runId, fn, ms) {
+          const id = setInterval(() => {
+            if (runId !== this.runId) {
+              clearInterval(id);
+              this.intervals.delete(id);
+              return;
+            }
+            fn();
+          }, ms);
+          this.intervals.add(id);
+          return id;
+        }
+
+        raf(runId, fn) {
+          const id = requestAnimationFrame(ts => {
+            this.rafs.delete(id);
+            if (runId !== this.runId) return;
+            fn(ts);
+          });
+          this.rafs.add(id);
+          return id;
+        }
+
+        cleanupAll() {
           this.runId += 1;
-          for (let i = 0; i < this.timeouts.length; i++) clearTimeout(this.timeouts[i]);
-          for (let i = 0; i < this.intervals.length; i++) clearInterval(this.intervals[i]);
-          for (let i = 0; i < this.rafs.length; i++) cancelAnimationFrame(this.rafs[i]);
-          this.timeouts = [];
-          this.intervals = [];
-          this.rafs = [];
-          SoundEngine.stopAll();
-        },
+          this.timeouts.forEach(id => clearTimeout(id));
+          this.timeouts.clear();
+          this.intervals.forEach(id => clearInterval(id));
+          this.intervals.clear();
+          this.rafs.forEach(id => cancelAnimationFrame(id));
+          this.rafs.clear();
+          this.audio.stopAll();
+          this.activeCanvasResize = null;
+          document.body.classList.remove('frozen');
+          document.getElementById('red-border-pulse').classList.remove('active');
+          document.getElementById('override-flash').classList.remove('show');
+          return this.runId;
+        }
 
-        showScreen: function (screenId) {
-          const screens = document.querySelectorAll('.screen');
-          for (let i = 0; i < screens.length; i++) {
-            const s = screens[i];
-            if (s.id === screenId) {
-              s.classList.add('active');
-              s.scrollTop = 0;
+        showScreen(screenId) {
+          document.querySelectorAll('.screen').forEach(el => {
+            if (el.id === screenId) {
+              el.classList.add('active');
+              el.scrollTop = 0;
             } else {
-              s.classList.remove('active');
+              el.classList.remove('active');
             }
-          }
-          this.activeScreenId = screenId;
+          });
+        }
 
-          if (screenId === 'screen-2') {
-            this.resizeNetworkCanvas();
-          }
-        },
-
-        resetDOMState: function () {
-          document.title = 'System Security Audit';
-          document.body.classList.remove('phase-2-midnight', 'phase-2-warm');
-          document.getElementById('crt-overlay').classList.remove('hidden-crt');
-          document.getElementById('red-flash-overlay').classList.remove('flash');
-
-          const bloom = document.getElementById('golden-bloom-overlay');
-          bloom.classList.remove('bloom-in', 'bloom-out');
-
-          document.getElementById('stardust-canvas').classList.remove('visible');
-
-          // Reset Screen 1
-          document.getElementById('terminal-output').textContent = '';
-
-          // Reset Screen 2
-          document.getElementById('screen2-toast').classList.remove('show');
-
-          // Reset Screen 3
-          const statuses = ['ANALYSING...', 'SCANNING...', 'PROCESSING...', 'RUNNING...'];
-          for (let i = 1; i <= 4; i++) {
-            document.getElementById('mod-bar-' + i).style.width = '0%';
-            document.getElementById('mod-pct-' + i).textContent = '0%';
-            document.getElementById('mod-status-' + i).textContent = 'STATUS: ' + statuses[i - 1];
-            document.getElementById('mod-card-' + i).classList.remove('alert-state');
-          }
-          document.getElementById('live-log-terminal').textContent = '';
-          const banner = document.getElementById('screen3-alert-banner');
-          banner.textContent = '';
-          banner.classList.remove('visible');
-
-          // Reset Screen 4
-          document.getElementById('screen-4').classList.remove('frozen');
-          document.getElementById('countdown-digit').textContent = '03';
-
-          // Reset Override
-          const ovScreen = document.getElementById('screen-override');
-          ovScreen.classList.remove('glitching');
-          for (let i = 1; i <= 4; i++) {
-            document.getElementById('ov-line-' + i).classList.remove('show');
-          }
-
-          // Reset Screen 5 & 6
-          for (let i = 1; i <= 4; i++) {
-            document.getElementById('msg-line-' + i).classList.remove('show');
-          }
-          document.getElementById('loved-headline').classList.remove('show');
-          document.getElementById('loved-body').classList.remove('show');
-
-          // Close any open modals
-          document.getElementById('modal-investigator').classList.remove('open');
-          document.getElementById('modal-share').classList.remove('open');
-        },
-
-        /* --------------------------------------------------------------------
-           CANVAS 1: NETWORK ACTIVITY (DPR-SAFE, ZERO COMPOUND SCALING)
-           -------------------------------------------------------------------- */
-        resizeNetworkCanvas: function () {
-          const canvas = document.getElementById('network-canvas');
-          if (!canvas) return;
-          const rect = canvas.getBoundingClientRect();
-          const w = Math.max(rect.width || canvas.clientWidth || 300, 1);
-          const h = Math.max(rect.height || canvas.clientHeight || 175, 1);
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-          canvas.width = Math.floor(w * dpr);
-          canvas.height = Math.floor(h * dpr);
-
-          const ctx = canvas.getContext('2d');
-          if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-          if (!this.networkCanvasState) {
-            const nodes = [];
-            for (let i = 0; i < 16; i++) {
-              nodes.push({
-                x: Math.random() * w,
-                y: Math.random() * h,
-                vx: (Math.random() - 0.5) * 1.1,
-                vy: (Math.random() - 0.5) * 1.1
-              });
-            }
-            this.networkCanvasState = { w: w, h: h, nodes: nodes, scanY: 0 };
-          } else {
-            this.networkCanvasState.w = w;
-            this.networkCanvasState.h = h;
-          }
-        },
-
-        startNetworkAnimation: function (runId) {
-          const self = this;
-          this.resizeNetworkCanvas();
+        /* ----------------------------------------------------------------------
+           DPR-SAFE NETWORK CANVAS (SCREEN 2)
+           ---------------------------------------------------------------------- */
+        startNetworkCanvas(runId) {
           const canvas = document.getElementById('network-canvas');
           const ctx = canvas.getContext('2d');
+          let w = 300, h = 200;
 
-          function draw() {
-            if (!self.isCurrent(runId) || self.activeScreenId !== 'screen-2') return;
-            const st = self.networkCanvasState;
-            if (!st || !ctx) return;
+          const resize = () => {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = Math.max(rect.width, 260);
+            h = Math.max(rect.height, 180);
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+          resize();
+          this.activeCanvasResize = resize;
 
-            ctx.clearRect(0, 0, st.w, st.h);
+          const nodes = Array.from({ length: 24 }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 1.05,
+            vy: (Math.random() - 0.5) * 1.05,
+            r: 2 + Math.random() * 2
+          }));
 
-            // Subtle grid
-            ctx.strokeStyle = 'rgba(0, 255, 102, 0.08)';
+          let scanY = 0;
+          const draw = () => {
+            ctx.clearRect(0, 0, w, h);
+
+            // Subtle technical grid
+            ctx.strokeStyle = 'rgba(0, 255, 102, 0.06)';
             ctx.lineWidth = 1;
-            for (let gx = 0; gx < st.w; gx += 32) {
-              ctx.beginPath();
-              ctx.moveTo(gx, 0);
-              ctx.lineTo(gx, st.h);
-              ctx.stroke();
+            for (let gx = 0; gx < w; gx += 34) {
+              ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+            }
+            for (let gy = 0; gy < h; gy += 34) {
+              ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
             }
 
-            // Update & draw nodes
-            for (let i = 0; i < st.nodes.length; i++) {
-              const n = st.nodes[i];
-              n.x += n.vx;
-              n.y += n.vy;
-              if (n.x < 6 || n.x > st.w - 6) n.vx *= -1;
-              if (n.y < 6 || n.y > st.h - 6) n.vy *= -1;
-              n.x = Math.max(6, Math.min(st.w - 6, n.x));
-              n.y = Math.max(6, Math.min(st.h - 6, n.y));
-            }
+            // Moving nodes & vectors
+            for (let i = 0; i < nodes.length; i++) {
+              const n = nodes[i];
+              n.x += n.vx; n.y += n.vy;
+              if (n.x < 0 || n.x > w) n.vx *= -1;
+              if (n.y < 0 || n.y > h) n.vy *= -1;
 
-            // Connections
-            ctx.strokeStyle = 'rgba(0, 255, 102, 0.28)';
-            ctx.lineWidth = 1;
-            for (let i = 0; i < st.nodes.length; i++) {
-              for (let j = i + 1; j < st.nodes.length; j++) {
-                const dx = st.nodes[i].x - st.nodes[j].x;
-                const dy = st.nodes[i].y - st.nodes[j].y;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist < 95) {
+              for (let j = i + 1; j < nodes.length; j++) {
+                const m = nodes[j];
+                const dist = Math.hypot(n.x - m.x, n.y - m.y);
+                if (dist < 110) {
+                  ctx.strokeStyle = `rgba(0, 255, 102, ${(1 - dist / 110) * 0.44})`;
                   ctx.beginPath();
-                  ctx.moveTo(st.nodes[i].x, st.nodes[i].y);
-                  ctx.lineTo(st.nodes[j].x, st.nodes[j].y);
+                  ctx.moveTo(n.x, n.y);
+                  ctx.lineTo(m.x, m.y);
                   ctx.stroke();
                 }
               }
-            }
 
-            // Node dots
-            for (let i = 0; i < st.nodes.length; i++) {
-              ctx.fillStyle = i % 5 === 0 ? '#ff4d5e' : '#00ff66';
+              ctx.fillStyle = '#00ff66';
               ctx.beginPath();
-              ctx.arc(st.nodes[i].x, st.nodes[i].y, 2.6, 0, Math.PI * 2);
+              ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
               ctx.fill();
             }
 
-            // Horizontal radar scan line
-            st.scanY = (st.scanY + 1.8) % st.h;
-            const grad = ctx.createLinearGradient(0, st.scanY - 14, 0, st.scanY + 4);
+            // Sweeping horizontal radar line
+            scanY = (scanY + 1.8) % h;
+            const grad = ctx.createLinearGradient(0, scanY - 18, 0, scanY + 2);
             grad.addColorStop(0, 'rgba(0, 255, 102, 0)');
-            grad.addColorStop(1, 'rgba(0, 255, 102, 0.45)');
+            grad.addColorStop(1, 'rgba(0, 255, 102, 0.36)');
             ctx.fillStyle = grad;
-            ctx.fillRect(0, st.scanY - 14, st.w, 18);
+            ctx.fillRect(0, scanY - 18, w, 20);
 
-            self.requestAnimationFrame(draw, runId);
-          }
+            this.raf(runId, draw);
+          };
+          this.raf(runId, draw);
+        }
 
-          this.requestAnimationFrame(draw, runId);
-        },
-
-        /* --------------------------------------------------------------------
-           CANVAS 2: GOLDEN STARDUST (PHASE 2, DPR-SAFE)
-           -------------------------------------------------------------------- */
-        resizeStardustCanvas: function () {
+        /* ----------------------------------------------------------------------
+           DPR-SAFE GOLDEN STARDUST CANVAS (PHASE 2)
+           ---------------------------------------------------------------------- */
+        startStardustCanvas(runId) {
           const canvas = document.getElementById('stardust-canvas');
-          if (!canvas) return;
-          const w = Math.max(window.innerWidth || 320, 1);
-          const h = Math.max(window.innerHeight || 480, 1);
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-          canvas.width = Math.floor(w * dpr);
-          canvas.height = Math.floor(h * dpr);
           const ctx = canvas.getContext('2d');
-          if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          let w = window.innerWidth, h = window.innerHeight;
 
-          if (!this.stardustState) {
-            const particles = [];
-            for (let i = 0; i < 42; i++) {
-              particles.push({
-                x: Math.random() * w,
-                y: Math.random() * h,
-                r: 0.9 + Math.random() * 2.1,
-                vy: -(0.18 + Math.random() * 0.42),
-                vx: (Math.random() - 0.5) * 0.25,
-                alpha: 0.25 + Math.random() * 0.65
-              });
-            }
-            this.stardustState = { w: w, h: h, particles: particles };
-          } else {
-            this.stardustState.w = w;
-            this.stardustState.h = h;
-          }
-        },
+          const resize = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = window.innerWidth;
+            h = window.innerHeight;
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+          resize();
+          this.stardustResize = resize;
 
-        startStardustAnimation: function (runId) {
-          const self = this;
-          this.resizeStardustCanvas();
-          const canvas = document.getElementById('stardust-canvas');
-          canvas.classList.add('visible');
-          const ctx = canvas.getContext('2d');
+          const particles = Array.from({ length: 60 }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 0.8 + Math.random() * 2.1,
+            vy: -0.14 - Math.random() * 0.26,
+            vx: (Math.random() - 0.5) * 0.16,
+            alpha: 0.22 + Math.random() * 0.68,
+            phase: Math.random() * Math.PI * 2
+          }));
 
-          function draw() {
-            if (!self.isCurrent(runId)) return;
-            const st = self.stardustState;
-            if (!st || !ctx) return;
-
-            ctx.clearRect(0, 0, st.w, st.h);
-            const isWarm = personalConfig.bg === 'warm';
-
-            for (let i = 0; i < st.particles.length; i++) {
-              const p = st.particles[i];
-              p.y += p.vy;
+          const draw = () => {
+            ctx.clearRect(0, 0, w, h);
+            const isWarm = document.body.classList.contains('theme-warm');
+            for (let i = 0; i < particles.length; i++) {
+              const p = particles[i];
               p.x += p.vx;
-              if (p.y < -10) {
-                p.y = st.h + 10;
-                p.x = Math.random() * st.w;
-              }
-              if (p.x < -10) p.x = st.w + 10;
-              if (p.x > st.w + 10) p.x = -10;
+              p.y += p.vy;
+              p.phase += 0.02;
+              if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+              if (p.x < -10) p.x = w + 10;
+              if (p.x > w + 10) p.x = -10;
 
+              const twinkle = p.alpha * (0.62 + 0.38 * Math.sin(p.phase));
               ctx.fillStyle = isWarm
-                ? 'rgba(196, 140, 38, ' + (p.alpha * 0.55) + ')'
-                : 'rgba(245, 208, 118, ' + p.alpha + ')';
+                ? `rgba(176, 128, 38, ${twinkle * 0.55})`
+                : `rgba(245, 208, 118, ${twinkle})`;
               ctx.beginPath();
               ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
               ctx.fill();
             }
+            this.raf(runId, draw);
+          };
+          this.raf(runId, draw);
+        }
 
-            self.requestAnimationFrame(draw, runId);
-          }
+        /* ----------------------------------------------------------------------
+           START FULL EXPERIENCE (PHASE 1 -> TWIST -> PHASE 2)
+           ---------------------------------------------------------------------- */
+        startFullExperience() {
+          const runId = this.cleanupAll();
+          this.inPhase2 = false;
+          this.audio.init();
 
-          this.requestAnimationFrame(draw, runId);
-        },
+          document.title = 'System Security Audit';
+          document.body.classList.remove('phase-2');
+          document.getElementById('nativity-backdrop').classList.remove('visible');
+          document.getElementById('golden-bloom').classList.remove('expand', 'fadeout');
 
-        /* --------------------------------------------------------------------
-           PHASE 1 SEQUENCE (0s – 21.2s)
-           -------------------------------------------------------------------- */
-        startFullExperience: function () {
-          this.cleanup();
-          const runId = this.runId;
-          this.resetDOMState();
-          applyPersonalizationToDOM();
-          this.runScreen1(runId);
-        },
-
-        runScreen1: function (runId) {
-          const self = this;
+          /* --- SCREEN 1: INITIALIZATION (0s – 3.5s) --- */
           this.showScreen('screen-1');
-          const outputEl = document.getElementById('terminal-output');
+          const termOut = document.getElementById('terminal-output');
+          termOut.textContent = '';
 
-          const lines = [];
-          if (personalConfig.to) {
-            lines.push({ text: '> TARGET SESSION INITIATED...', cls: '' });
-          }
-          lines.push(
-            { text: '> INITIALIZING SYSTEM...', cls: '' },
-            { text: '> Loading encrypted modules...', cls: '' },
-            { text: '> Establishing remote connection...', cls: '' },
-            { text: '> Bypassing security protocols...', cls: '' },
-            { text: '[ OK ] CONNECTION ESTABLISHED', cls: 'ok-line' },
+          const lines = [
+            { text: config.hasCustomTo ? '> TARGET SESSION INITIATED...' : '> INITIALIZING SYSTEM...', cls: '' },
+            { text: '', cls: '' },
+            { text: '> Loading encrypted modules...', cls: 'term-muted' },
+            { text: '> Establishing remote connection...', cls: 'term-muted' },
+            { text: '> Bypassing security protocols...', cls: 'term-muted' },
+            { text: '', cls: '' },
+            { text: '[ OK ] CONNECTION ESTABLISHED', cls: 'term-ok' },
+            { text: '', cls: '' },
             { text: '> Starting automated inspection...', cls: '' }
-          );
+          ];
 
+          const cursor = document.createElement('span');
+          cursor.className = 'term-cursor';
           let lineIdx = 0;
           let charIdx = 0;
-          let currentLineEl = null;
+          let currentDiv = null;
 
-          const cursorEl = document.createElement('span');
-          cursorEl.className = 'terminal-cursor';
-
-          function typeStep() {
-            if (!self.isCurrent(runId)) return;
-            if (lineIdx >= lines.length) {
-              self.setTimeout(function () {
-                self.runScreen2(runId);
-              }, 550, runId);
+          const typeNext = () => {
+            if (runId !== this.runId || lineIdx >= lines.length) return;
+            const item = lines[lineIdx];
+            if (charIdx === 0) {
+              currentDiv = document.createElement('div');
+              currentDiv.className = `term-line ${item.cls}`;
+              termOut.appendChild(currentDiv);
+              currentDiv.appendChild(cursor);
+            }
+            if (item.text.length === 0) {
+              currentDiv.textContent = '\u00A0';
+              lineIdx++;
+              charIdx = 0;
+              this.schedule(runId, typeNext, 45);
               return;
             }
-
-            if (!currentLineEl) {
-              currentLineEl = document.createElement('div');
-              currentLineEl.className = 'terminal-line ' + lines[lineIdx].cls;
-              outputEl.appendChild(currentLineEl);
-            }
-
-            const fullText = lines[lineIdx].text;
-            charIdx += 2; // crisp fast typing so all lines fit within ~3s
-            currentLineEl.textContent = fullText.slice(0, charIdx);
-            currentLineEl.appendChild(cursorEl);
-
-            if (charIdx % 4 === 0) SoundEngine.playKeyTick();
-
-            if (charIdx >= fullText.length) {
-              lineIdx += 1;
-              charIdx = 0;
-              currentLineEl = null;
-              self.setTimeout(typeStep, 160, runId);
+            if (charIdx < item.text.length) {
+              cursor.insertAdjacentText('beforebegin', item.text[charIdx]);
+              if (charIdx % 2 === 0) this.audio.playTypeClick();
+              charIdx++;
+              this.schedule(runId, typeNext, 14);
             } else {
-              self.setTimeout(typeStep, 22, runId);
+              lineIdx++;
+              charIdx = 0;
+              this.schedule(runId, typeNext, 75);
             }
-          }
+          };
+          typeNext();
 
-          typeStep();
-        },
+          /* --- SCREEN 2: CONNECTION ESTABLISHED (3.5s – 7.5s) --- */
+          this.schedule(runId, () => {
+            this.showScreen('screen-2');
+            this.audio.startDataHum();
+            this.audio.playBlip(880);
 
-        runScreen2: function (runId) {
-          const self = this;
-          this.showScreen('screen-2');
+            const randHex = () => Math.floor(Math.random() * 65535).toString(16).toUpperCase().padStart(4, '0');
+            document.getElementById('tele-session').textContent = `8X92-${randHex()}`;
+            const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+            document.getElementById('tele-device').textContent = isMobile ? 'MOBILE TERMINAL' : 'DESKTOP WORKSTATION';
 
-          // Random simulated session ID
-          const hexChars = '0123456789ABCDEF';
-          let suffix = '';
-          for (let i = 0; i < 4; i++) suffix += hexChars[Math.floor(Math.random() * 16)];
-          document.getElementById('session-id-val').textContent = '8X92-' + suffix;
+            const clockEl = document.getElementById('utc-clock');
+            const updateClock = () => {
+              clockEl.textContent = new Date().toISOString().slice(11, 19) + ' UTC';
+            };
+            updateClock();
+            this.repeat(runId, updateClock, 1000);
 
-          this.startNetworkAnimation(runId);
+            const hexEl = document.getElementById('hex-stream');
+            this.repeat(runId, () => {
+              hexEl.textContent = `0x${randHex()} 0x${randHex()}\n0x${randHex()} 0x${randHex()}`;
+              hexEl.style.whiteSpace = 'pre';
+            }, 190);
 
-          // Live changing hex telemetry
-          const hexLeft = document.getElementById('hex-stream-left');
-          const hexRight = document.getElementById('hex-stream-right');
-          this.setInterval(function () {
-            const b = [];
-            for (let i = 0; i < 4; i++) {
-              b.push('0x' + Math.floor(Math.random() * 256).toString(16).toUpperCase().padStart(2, '0'));
-            }
-            hexLeft.textContent = 'PKT: ' + b.join(' ');
-            hexRight.textContent = 'NODES: ' + (12 + Math.floor(Math.random() * 6)) + ' | LAT: ' + (9 + Math.floor(Math.random() * 14)) + 'ms';
-          }, 220, runId);
+            this.startNetworkCanvas(runId);
 
-          // Brief red notification
-          this.setTimeout(function () {
-            document.getElementById('screen2-toast').classList.add('show');
-            SoundEngine.playWarningBeep(520, 0.14);
-          }, 1600, runId);
+            const badge = document.getElementById('packet-badge');
+            badge.classList.remove('show');
+            this.schedule(runId, () => {
+              badge.classList.add('show');
+              this.audio.playBlip(540);
+            }, 1700);
+            this.schedule(runId, () => badge.classList.remove('show'), 3300);
+          }, 3500);
 
-          this.setTimeout(function () {
-            document.getElementById('screen2-toast').classList.remove('show');
-          }, 3100, runId);
+          /* --- SCREEN 3: DEEP INVESTIGATION (7.5s – 15.5s) --- */
+          this.schedule(runId, () => {
+            this.activeCanvasResize = null;
+            this.showScreen('screen-3');
+            this.audio.playBlip(1040);
 
-          // Advance to Screen 3 at +4s
-          this.setTimeout(function () {
-            self.runScreen3(runId);
-          }, 4000, runId);
-        },
+            const mods = [
+              { bar: document.getElementById('mod-bar-1'), pct: document.getElementById('mod-pct-1'), stat: document.getElementById('mod-stat-1'), dur: 5200, done: false, init: 'ANALYSING...' },
+              { bar: document.getElementById('mod-bar-2'), pct: document.getElementById('mod-pct-2'), stat: document.getElementById('mod-stat-2'), dur: 6100, done: false, init: 'SCANNING...' },
+              { bar: document.getElementById('mod-bar-3'), pct: document.getElementById('mod-pct-3'), stat: document.getElementById('mod-stat-3'), dur: 6900, done: false, init: 'PROCESSING...' },
+              { bar: document.getElementById('mod-bar-4'), pct: document.getElementById('mod-pct-4'), stat: document.getElementById('mod-stat-4'), dur: 5600, done: false, init: 'RUNNING...' }
+            ];
 
-        runScreen3: function (runId) {
-          const self = this;
-          this.showScreen('screen-3');
+            mods.forEach(m => {
+              m.bar.style.width = '0%';
+              m.pct.textContent = '0%';
+              m.stat.textContent = m.init;
+              m.stat.classList.remove('done');
+            });
 
-          const progress = [0, 0, 0, 0];
-          const speeds = [2.4, 1.9, 1.65, 2.75];
-          const doneLabels = ['COMPLETE', 'FLAGGED', 'PROCESSED', 'COMPLETE'];
-
-          const logTerminal = document.getElementById('live-log-terminal');
-          const logPool = [
-            '0x7F1A :: handshake_verify(TLS_1_3) OK',
-            '0x7F1B :: parsing_session_tokens...',
-            '0x7F20 :: heuristic_engine_v4 --deep',
-            '0x7F24 :: [NOTICE] anomaly_score=0.84',
-            '0x7F29 :: indexing_behavioral_vectors',
-            '0x7F31 :: cross_referencing_metadata...',
-            '0x7F38 :: [WARNING] pattern_deviation_detected',
-            '0x7F40 :: compiling_confidential_dossier',
-            '0x7F44 :: checksum_verified :: 0x99FA02',
-            '0x7F4C :: escalating_audit_priority -> HIGH'
-          ];
-          let logIdx = 0;
-
-          // Rapid scrolling code log
-          this.setInterval(function () {
-            const line = document.createElement('div');
-            const msg = logPool[logIdx % logPool.length];
-            line.className = msg.indexOf('WARNING') !== -1 ? 'log-entry warn' : 'log-entry';
-            line.textContent = msg;
-            logTerminal.appendChild(line);
-            while (logTerminal.children.length > 10) {
-              logTerminal.removeChild(logTerminal.firstChild);
-            }
-            logIdx += 1;
-          }, 360, runId);
-
-          // Staggered progress bars
-          this.setInterval(function () {
-            for (let i = 0; i < 4; i++) {
-              if (progress[i] < 100) {
-                progress[i] = Math.min(100, progress[i] + speeds[i] + Math.random() * 1.4);
-                const pct = Math.floor(progress[i]);
-                document.getElementById('mod-bar-' + (i + 1)).style.width = pct + '%';
-                document.getElementById('mod-pct-' + (i + 1)).textContent = pct + '%';
-                if (pct >= 100) {
-                  document.getElementById('mod-status-' + (i + 1)).textContent = 'STATUS: ' + doneLabels[i];
-                  if (i === 1) {
-                    document.getElementById('mod-card-2').classList.add('alert-state');
+            const startTs = performance.now();
+            const animateBars = now => {
+              const elapsed = now - startTs;
+              let allDone = true;
+              for (let i = 0; i < mods.length; i++) {
+                const m = mods[i];
+                const raw = Math.min(1, elapsed / m.dur);
+                // Smooth ease-out curve, strictly capped at 100%
+                const eased = 1 - Math.pow(1 - raw, 2.2);
+                const pctVal = Math.min(100, Math.round(eased * 100));
+                m.bar.style.width = `${pctVal}%`;
+                m.pct.textContent = `${pctVal}%`;
+                if (pctVal >= 100) {
+                  if (!m.done) {
+                    m.done = true;
+                    m.stat.textContent = 'COMPLETED';
+                    m.stat.classList.add('done');
+                    this.audio.playBlip(1220);
                   }
+                } else {
+                  allDone = false;
                 }
               }
-            }
-          }, 120, runId);
+              if (!allDone) this.raf(runId, animateBars);
+            };
+            this.raf(runId, animateBars);
 
-          // Alert flashes & banners
-          const banner = document.getElementById('screen3-alert-banner');
-          const redFlash = document.getElementById('red-flash-overlay');
+            // Live scrolling diagnostic log
+            const logBody = document.getElementById('live-log-body');
+            logBody.textContent = '';
+            const logPool = [
+              'MEM 0x004F8A :: reading session headers...',
+              'AUDIT :: evaluating behavioural entropy',
+              'TRACE :: verifying client viewport signature',
+              'SCAN :: cross-referencing activity timestamps',
+              'HASH :: SHA256_OK [8e91c4...0f2a]',
+              'WARN :: anomalous pattern index > 0.84',
+              'PROC :: compiling confidential dossier...',
+              'SYNC :: encrypted relay channel active'
+            ];
+            this.repeat(runId, () => {
+              const div = document.createElement('div');
+              const txt = logPool[Math.floor(Math.random() * logPool.length)];
+              div.className = txt.startsWith('WARN') ? 'log-line log-warn' : 'log-line';
+              div.textContent = `> ${txt}`;
+              logBody.appendChild(div);
+              while (logBody.children.length > 9) {
+                logBody.removeChild(logBody.firstChild);
+              }
+            }, 220);
 
-          function triggerAlert(text) {
-            banner.textContent = text;
-            banner.classList.add('visible');
-            redFlash.classList.add('flash');
-            SoundEngine.playWarningBeep(380, 0.2);
-            self.setTimeout(function () {
-              redFlash.classList.remove('flash');
-            }, 180, runId);
-          }
+            // Sequential alert banners
+            const alertSlot = document.getElementById('alert-slot');
+            alertSlot.classList.remove('critical');
+            alertSlot.textContent = '[WARNING] UNUSUAL PATTERN DETECTED';
+            this.audio.playWarningBeep();
 
-          this.setTimeout(function () {
-            triggerAlert('[WARNING] UNUSUAL PATTERN DETECTED');
-          }, 1800, runId);
+            this.schedule(runId, () => {
+              alertSlot.textContent = '[NOTICE] ANALYSING USER BEHAVIOUR';
+            }, 2600);
 
-          this.setTimeout(function () {
-            triggerAlert('[NOTICE] ANALYSING USER BEHAVIOUR');
-          }, 4200, runId);
+            this.schedule(runId, () => {
+              alertSlot.classList.add('critical');
+              alertSlot.textContent = '[ALERT] GENERATING CONFIDENTIAL PROFILE';
+              this.audio.playWarningBeep();
+            }, 5200);
 
-          this.setTimeout(function () {
-            triggerAlert('[ALERT] GENERATING CONFIDENTIAL PROFILE');
-          }, 6300, runId);
+            // Subtle red alert border pulse
+            const pulseEl = document.getElementById('red-border-pulse');
+            this.schedule(runId, () => { pulseEl.classList.add('active'); this.audio.playWarningBeep(); }, 5300);
+            this.schedule(runId, () => pulseEl.classList.remove('active'), 5700);
+            this.schedule(runId, () => { pulseEl.classList.add('active'); this.audio.playWarningBeep(); }, 6800);
+            this.schedule(runId, () => pulseEl.classList.remove('active'), 7200);
+          }, 7500);
 
-          // Advance to Screen 4 at +8s
-          this.setTimeout(function () {
-            self.runScreen4(runId);
-          }, 8000, runId);
-        },
+          /* --- SCREEN 4: CONFIDENTIAL REPORT & COUNTDOWN (15.5s – 21.5s) --- */
+          this.schedule(runId, () => {
+            this.showScreen('screen-4');
+            this.audio.stopDataHum();
+            this.audio.playWarningBeep();
 
-        runScreen4: function (runId) {
-          const self = this;
-          this.showScreen('screen-4');
-          const digitEl = document.getElementById('countdown-digit');
-          const screen4El = document.getElementById('screen-4');
+            const cdEl = document.getElementById('countdown-num');
+            cdEl.textContent = '03';
 
-          digitEl.textContent = '03';
-          SoundEngine.playWarningBeep(310, 0.22);
+            this.schedule(runId, () => { cdEl.textContent = '03'; this.audio.playCountdownTick(); }, 1800);
+            this.schedule(runId, () => { cdEl.textContent = '02'; this.audio.playCountdownTick(); }, 2800);
+            this.schedule(runId, () => { cdEl.textContent = '01'; this.audio.playCountdownTick(); }, 3800);
 
-          this.setTimeout(function () {
-            digitEl.textContent = '02';
-            SoundEngine.playWarningBeep(310, 0.22);
-          }, 1300, runId);
+            // At 00 (20.3s total): COMPLETE FREEZE in dead silence for 1.2s
+            this.schedule(runId, () => {
+              cdEl.textContent = '00';
+              document.body.classList.add('frozen');
+              this.audio.stopAll();
+            }, 4800);
 
-          this.setTimeout(function () {
-            digitEl.textContent = '01';
-            SoundEngine.playWarningBeep(310, 0.22);
-          }, 2600, runId);
+            // Unfreeze into THE BIG TWIST at 21.5s
+            this.schedule(runId, () => {
+              document.body.classList.remove('frozen');
+              this.runSystemOverride(runId);
+            }, 6000);
+          }, 15500);
+        }
 
-          // At 00: Complete freeze & total silence for 1.2 seconds
-          this.setTimeout(function () {
-            digitEl.textContent = '00';
-            screen4El.classList.add('frozen');
-            SoundEngine.stopAll();
-          }, 3900, runId);
-
-          this.setTimeout(function () {
-            self.runOverride(runId);
-          }, 5100, runId);
-        },
-
-        /* --------------------------------------------------------------------
-           THE BIG TWIST: SYSTEM OVERRIDE -> CHRISTMAS REVELATION
-           -------------------------------------------------------------------- */
-        startChristmasRevealOnly: function () {
-          this.cleanup();
-          const runId = this.runId;
-          this.resetDOMState();
-          applyPersonalizationToDOM();
-          this.runOverride(runId);
-        },
-
-        runOverride: function (runId) {
-          const self = this;
+        /* ----------------------------------------------------------------------
+           THE BIG TWIST: SYSTEM OVERRIDE (21.5s – 26.5s)
+           ---------------------------------------------------------------------- */
+        runSystemOverride(runId) {
+          if (runId !== this.runId) return;
           this.showScreen('screen-override');
-          const ovScreen = document.getElementById('screen-override');
-          const bloom = document.getElementById('golden-bloom-overlay');
 
-          this.setTimeout(function () {
-            document.getElementById('ov-line-1').classList.add('show');
-          }, 200, runId);
+          const ov1 = document.getElementById('ov-1');
+          const ov2 = document.getElementById('ov-2');
+          const ov3 = document.getElementById('ov-3');
+          const stack = document.getElementById('override-stack');
+          const flash = document.getElementById('override-flash');
 
-          this.setTimeout(function () {
-            document.getElementById('ov-line-2').classList.add('show');
-          }, 900, runId);
+          [ov1, ov2, ov3].forEach(el => el.classList.remove('show'));
+          stack.classList.remove('glitching');
+          flash.classList.remove('show');
 
-          this.setTimeout(function () {
-            document.getElementById('ov-line-3').classList.add('show');
-          }, 1700, runId);
+          this.schedule(runId, () => ov1.classList.add('show'), 120);
+          this.schedule(runId, () => ov2.classList.add('show'), 820);
+          this.schedule(runId, () => ov3.classList.add('show'), 1720);
 
-          // Glitch & screen break
-          this.setTimeout(function () {
-            ovScreen.classList.add('glitching');
-            SoundEngine.playGlitchBurst();
-          }, 2700, runId);
+          // Hold 1.5s, then controlled cinematic glitch + static burst (~1.0s)
+          this.schedule(runId, () => {
+            stack.classList.add('glitching');
+            this.audio.playStaticBurst();
+          }, 3220);
 
-          this.setTimeout(function () {
-            ovScreen.classList.remove('glitching');
-            document.getElementById('ov-line-4').classList.add('show');
-          }, 3300, runId);
+          this.schedule(runId, () => {
+            flash.classList.add('show');
+          }, 3750);
 
-          // Golden light bloom + transition to Phase 2
-          this.setTimeout(function () {
-            document.getElementById('crt-overlay').classList.add('hidden-crt');
-            bloom.classList.add('bloom-in');
-            SoundEngine.playSilentNight(runId, function (id) {
-              return self.isCurrent(id);
-            });
-          }, 4100, runId);
+          // Dissolve to black & begin Phase 2 golden light bloom
+          this.schedule(runId, () => {
+            flash.classList.remove('show');
+            stack.classList.remove('glitching');
+            this.runPhase2(runId);
+          }, 4400);
+        }
 
-          this.setTimeout(function () {
-            document.title = 'Merry Christmas!';
-            document.body.classList.add(
-              personalConfig.bg === 'warm' ? 'phase-2-warm' : 'phase-2-midnight'
-            );
-            self.startStardustAnimation(runId);
-            self.runScreen5(runId);
-            bloom.classList.add('bloom-out');
-          }, 5300, runId);
-        },
+        /* ----------------------------------------------------------------------
+           PHASE 2: CHRISTMAS REVELATION (GOLDEN BLOOM -> SCREENS 5, 6, 7)
+           ---------------------------------------------------------------------- */
+        startPhase2Replay() {
+          const runId = this.cleanupAll();
+          this.runPhase2(runId);
+        }
 
-        runScreen5: function (runId) {
-          const self = this;
+        runPhase2(runId) {
+          if (runId !== this.runId) return;
+          this.inPhase2 = true;
+          document.title = 'Merry Christmas! ✨';
+          document.body.classList.add('phase-2');
+          document.getElementById('nativity-backdrop').classList.remove('visible');
+
+          // Golden radial light bloom
+          const bloom = document.getElementById('golden-bloom');
+          bloom.classList.remove('expand', 'fadeout');
+          void bloom.offsetWidth; // Force reflow for clean replay
+          bloom.classList.add('expand');
+          this.schedule(runId, () => bloom.classList.add('fadeout'), 1800);
+
+          // Start stardust & peaceful "Silent Night"
+          this.startStardustCanvas(runId);
+          this.audio.startSilentNight(runId, id => id === this.runId);
+
+          /* --- SCREEN 5: SEQUENTIAL MESSAGES (~2.3s each) --- */
           this.showScreen('screen-5');
+          const msgs = [
+            document.getElementById('msg-1'),
+            document.getElementById('msg-2'),
+            document.getElementById('msg-3'),
+            document.getElementById('msg-4')
+          ];
+          msgs.forEach(m => m.classList.remove('visible', 'exit'));
 
-          this.setTimeout(function () {
-            document.getElementById('msg-line-1').classList.add('show');
-          }, 400, runId);
+          msgs.forEach((m, i) => {
+            const start = 800 + i * 2400;
+            this.schedule(runId, () => m.classList.add('visible'), start);
+            this.schedule(runId, () => {
+              m.classList.remove('visible');
+              m.classList.add('exit');
+            }, start + 1950);
+          });
 
-          this.setTimeout(function () {
-            document.getElementById('msg-line-2').classList.add('show');
-          }, 1900, runId);
+          /* --- SCREEN 6: THE MAIN REVELATION (~6s) --- */
+          const revStart = 800 + msgs.length * 2400 + 500;
+          this.schedule(runId, () => {
+            this.showScreen('screen-6');
+            const revEls = [
+              document.getElementById('rev-h1'),
+              document.getElementById('rev-1'),
+              document.getElementById('rev-2'),
+              document.getElementById('rev-3'),
+              document.getElementById('rev-4'),
+              document.getElementById('rev-5')
+            ];
+            revEls.forEach(el => el.classList.remove('rev-show'));
+            revEls.forEach((el, idx) => {
+              this.schedule(runId, () => el.classList.add('rev-show'), 200 + idx * 750);
+            });
 
-          this.setTimeout(function () {
-            document.getElementById('msg-line-3').classList.add('show');
-          }, 3400, runId);
-
-          this.setTimeout(function () {
-            document.getElementById('msg-line-4').classList.add('show');
-          }, 4900, runId);
-
-          this.setTimeout(function () {
-            self.runScreen6(runId);
-          }, 7200, runId);
-        },
-
-        runScreen6: function (runId) {
-          const self = this;
-          this.showScreen('screen-6');
-
-          this.setTimeout(function () {
-            document.getElementById('loved-headline').classList.add('show');
-          }, 350, runId);
-
-          this.setTimeout(function () {
-            document.getElementById('loved-body').classList.add('show');
-          }, 1450, runId);
-
-          this.setTimeout(function () {
-            self.runScreen7(runId);
-          }, 6800, runId);
-        },
-
-        runScreen7: function (runId) {
-          if (!this.isCurrent(runId)) return;
-          this.showScreen('screen-7');
+            /* --- SCREEN 7: FINAL CHRISTMAS GREETING --- */
+            this.schedule(runId, () => {
+              this.showScreen('screen-7');
+              document.getElementById('nativity-backdrop').classList.add('visible');
+            }, 6400);
+          }, revStart);
         }
-      };
+      }
 
-      /* ======================================================================
-         5. RESIZE HANDLER FOR DPR CANVASES
-         ====================================================================== */
-      window.addEventListener('resize', function () {
-        if (AppController.activeScreenId === 'screen-2') {
-          AppController.resizeNetworkCanvas();
-        }
-        if (document.getElementById('stardust-canvas').classList.contains('visible')) {
-          AppController.resizeStardustCanvas();
-        }
-      }, { passive: true });
+      /* ==========================================================================
+         4. BOOTSTRAP, MODALS & SHARE/PERSONALIZE LOGIC
+         ========================================================================== */
+      const app = new AppController();
 
-      /* ======================================================================
-         6. INTERACTIVE BUTTONS & MODALS (SAFE BASE URL + CLIPBOARD FALLBACK)
-         ====================================================================== */
-      const invModal = document.getElementById('modal-investigator');
-      const shareModal = document.getElementById('modal-share');
-
-      document.getElementById('btn-investigator').addEventListener('click', function () {
-        invModal.classList.add('open');
+      // Replay Controls
+      document.getElementById('btn-replay-reveal').addEventListener('click', () => {
+        app.startPhase2Replay();
       });
 
-      document.getElementById('btn-close-investigator').addEventListener('click', function () {
-        invModal.classList.remove('open');
+      document.getElementById('btn-replay-full').addEventListener('click', () => {
+        app.startFullExperience();
       });
 
-      invModal.addEventListener('click', function (e) {
-        if (e.target === invModal) invModal.classList.remove('open');
+      // Modal Helpers (Close button, Backdrop click, Escape key)
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      }
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', closeAllModals);
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', e => {
+          if (e.target === backdrop) closeAllModals();
+        });
+      });
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeAllModals();
       });
 
-      document.getElementById('btn-replay-reveal').addEventListener('click', function () {
-        AppController.startChristmasRevealOnly();
-      });
-
-      document.getElementById('btn-replay-full').addEventListener('click', function () {
-        AppController.startFullExperience();
+      document.getElementById('btn-investigator').addEventListener('click', () => {
+        openModal('modal-investigator');
       });
 
       // Share / Personalize Modal
@@ -2516,112 +2562,88 @@
       const inputFrom = document.getElementById('input-from');
       const inputMsg = document.getElementById('input-msg');
       const inputBg = document.getElementById('input-bg');
-      const linkPreview = document.getElementById('generated-link-preview');
+      const generatedUrlEl = document.getElementById('generated-url');
       const copyFeedback = document.getElementById('copy-feedback');
+      const nativeShareBtn = document.getElementById('btn-native-share');
 
-      function buildShareUrl() {
-        const base = window.location.href.indexOf('http') === 0
-          ? window.location.origin + window.location.pathname
-          : 'https://yourdomain.com/';
+      if (navigator.share) {
+        nativeShareBtn.style.display = 'inline-block';
+      }
+
+      function buildPersonalizedUrl() {
+        const base = window.location.origin + window.location.pathname;
         const params = new URLSearchParams();
-        const toVal = sanitizeParam(inputTo.value, 50);
-        const fromVal = sanitizeParam(inputFrom.value, 50);
-        const msgVal = sanitizeParam(inputMsg.value, 220);
-        const bgVal = inputBg.value === 'warm' ? 'warm' : 'midnight';
-
-        if (toVal) params.set('to', toVal);
-        if (fromVal) params.set('from', fromVal);
-        if (msgVal) params.set('msg', msgVal);
-        if (bgVal === 'warm') params.set('bg', 'warm');
-
+        if (inputTo.value.trim()) params.set('to', inputTo.value.trim());
+        if (inputFrom.value.trim()) params.set('from', inputFrom.value.trim());
+        if (inputMsg.value.trim()) params.set('msg', inputMsg.value.trim());
+        if (inputBg.value && inputBg.value !== 'midnight') params.set('bg', inputBg.value);
         const qs = params.toString();
-        return qs ? base + '?' + qs : base;
+        const fullUrl = qs ? `${base}?${qs}` : base;
+        generatedUrlEl.textContent = fullUrl;
+        return fullUrl;
       }
 
-      function updateLinkPreview() {
-        linkPreview.textContent = buildShareUrl();
+      document.getElementById('btn-share-open').addEventListener('click', () => {
+        inputTo.value = config.hasCustomTo ? config.to : '';
+        inputFrom.value = rawFrom;
+        inputMsg.value = config.msg;
+        inputBg.value = config.bg;
         copyFeedback.textContent = '';
-      }
-
-      document.getElementById('btn-share-open').addEventListener('click', function () {
-        inputTo.value = personalConfig.to;
-        inputFrom.value = personalConfig.from;
-        inputMsg.value = personalConfig.msg;
-        inputBg.value = personalConfig.bg;
-        updateLinkPreview();
-        shareModal.classList.add('open');
+        buildPersonalizedUrl();
+        openModal('modal-share');
       });
 
-      document.getElementById('btn-close-share').addEventListener('click', function () {
-        shareModal.classList.remove('open');
+      [inputTo, inputFrom, inputMsg, inputBg].forEach(el => {
+        el.addEventListener('input', buildPersonalizedUrl);
+        el.addEventListener('change', buildPersonalizedUrl);
       });
-
-      shareModal.addEventListener('click', function (e) {
-        if (e.target === shareModal) shareModal.classList.remove('open');
-      });
-
-      inputTo.addEventListener('input', updateLinkPreview);
-      inputFrom.addEventListener('input', updateLinkPreview);
-      inputMsg.addEventListener('input', updateLinkPreview);
-      inputBg.addEventListener('change', updateLinkPreview);
-
-      function copyTextSafe(text) {
-        try {
-          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-            navigator.clipboard.writeText(text).then(function () {
-              copyFeedback.textContent = 'Personalized link copied!';
-            }).catch(function () {
-              fallbackCopy(text);
-            });
-            return;
-          }
-        } catch (_) {}
-        fallbackCopy(text);
-      }
 
       function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        ta.select();
         try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          ta.style.pointerEvents = 'none';
-          document.body.appendChild(ta);
-          ta.select();
           document.execCommand('copy');
-          document.body.removeChild(ta);
-          copyFeedback.textContent = 'Personalized link copied!';
-        } catch (_) {
+          copyFeedback.textContent = '✓ Personalized link copied to clipboard!';
+        } catch (e) {
           copyFeedback.textContent = 'Select and copy the link above.';
         }
+        document.body.removeChild(ta);
       }
 
-      document.getElementById('btn-copy-link').addEventListener('click', function () {
-        copyTextSafe(buildShareUrl());
-      });
-
-      document.getElementById('btn-native-share').addEventListener('click', function () {
-        const url = buildShareUrl();
-        try {
-          if (navigator.share) {
-            const p = navigator.share({
-              title: 'System Security Audit',
-              text: 'Please check this link.',
-              url: url
-            });
-            if (p && typeof p.catch === 'function') p.catch(function () {});
+      document.getElementById('btn-copy-link').addEventListener('click', async () => {
+        const url = buildPersonalizedUrl();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(url);
+            copyFeedback.textContent = '✓ Personalized link copied to clipboard!';
             return;
-          }
-        } catch (_) {}
-        copyTextSafe(url);
+          } catch (e) {}
+        }
+        fallbackCopy(url);
       });
 
-      /* ======================================================================
-         7. AUTO-START ON WINDOW LOAD
-         ====================================================================== */
-      window.addEventListener('load', function () {
-        AppController.startFullExperience();
+      nativeShareBtn.addEventListener('click', async () => {
+        const url = buildPersonalizedUrl();
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: 'System Security Audit',
+              text: "We've been investigating you. Open this link to see the final report...",
+              url
+            });
+          } catch (e) {}
+        }
+      });
+
+      // Start automatically on window load
+      window.addEventListener('load', () => {
+        app.startFullExperience();
       });
     })();
   </script>
